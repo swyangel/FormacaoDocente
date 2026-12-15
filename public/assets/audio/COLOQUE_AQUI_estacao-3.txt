@@ -1,0 +1,11 @@
+Coloque aqui o arquivo de áudio oficial da Estação 3 com o nome exato:
+
+estacao-3.mp3
+
+Formato recomendado para 100% de compatibilidade no Android, iOS (Safari) e Desktop:
+- MP3 (128 kbps ou 192 kbps) ou M4A (AAC).
+- Caso use M4A, basta alterar o caminho em js/data/estacoes-data.js na linha:
+  window.AppData.ESTACAO3_AUDIO_PATH = './assets/audio/estacao-3.m4a';
+
+Enquanto o arquivo não estiver nesta pasta, a Estação 3 roda automaticamente
+em modo demonstração com narração falada em português para você testar o fluxo.

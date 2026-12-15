@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="description" content="Pré-Formação Docente: Mentes que aprendem diferente. Experiência interativa acessível para celular e computador." />
+  <title>Mentes que aprendem diferente · Pré-Formação Docente</title>
+
+  <!-- Google Fonts: Arvo (títulos slab-serif do protótipo) + Plus Jakarta Sans (leitura limpa e acessível) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            page: '#FAF8F5',
+            ink: '#1F1B18',
+            muted: '#5C554F',
+            est1: '#122D7B',
+            est2: '#007A2F',
+            est3: '#A60B0B',
+            est4: '#FFCB05',
+            wine: '#6B1D3B'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Dados, serviços e utilitários (carregamento tradicional para funcionar até via file://) -->
+  <script src="./js/data/escolas-cursos.js"></script>
+  <script src="./js/data/estacoes-data.js"></script>
+  <script src="./js/services/storage-service.js"></script>
+  <script src="./js/utils/canvas-helper.js"></script>
+  <script src="./js/utils/audio-recorder.js"></script>
+  <script src="./js/app.js"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+
+<body x-data="formacaoApp()" x-init="init()" class="min-h-screen bg-page text-ink">
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Região ao vivo para leitores de tela (TalkBack, VoiceOver e NVDA) -->
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" x-text="liveAnnouncement"></div>
+
+  <main id="conteudo-principal" class="min-h-screen">
+
+    <!-- =================================================================== -->
+    <!-- TELA 0: HOME / PASSAPORTE                                           -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'home'" x-cloak class="animate-screen max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16">
+      <!-- Topo com título e ícones grandes dos Zorps -->
+      <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-10">
+        <div class="max-w-xl">
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-muted mb-3">
+            PRÉ-FORMAÇÃO · MENTES QUE APRENDEM DIFERENTE
+          </p>
+          <h1 id="heading-home" tabindex="-1" class="font-display text-4xl sm:text-5xl md:text-6xl leading-[1.06] text-ink outline-none">
+            Experimente<br />
+            aprender<br />
+            <span class="text-est3">diferente.</span>
+          </h1>
+          <p class="mt-5 text-base sm:text-lg text-muted max-w-md leading-relaxed">
+            4 estações, 15 minutos. Nenhuma resposta errada, só coisas para perceber.
+          </p>
+        </div>
+
+        <!-- Ilustração decorativa com ícones grandes (como no protótipo) -->
+        <div class="flex md:grid md:grid-cols-2 items-center gap-4 md:gap-5 shrink-0 pt-2" aria-hidden="true">
+          <div class="w-20 h-20 sm:w-24 sm:h-24" x-html="renderZorp({ shape: 'star', dots: 1, stroke: '#D99B00', fill: '#FDF2C8', alt: '' }, 'w-full h-full')"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 md:mt-10" x-html="renderZorp({ shape: 'circle', dots: 1, stroke: '#16337E', fill: '#DCE6F7', alt: '' }, 'w-full h-full')"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 md:ml-4" x-html="renderZorp({ shape: 'open-v', dots: 1, stroke: '#A60B0B', fill: 'none', alt: '' }, 'w-full h-full')"></div>
+        </div>
+      </header>
+
+      <!-- Barra Seu Passaporte -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-xl sm:text-2xl text-ink">Seu passaporte</h2>
+        <span class="text-sm sm:text-base font-bold text-muted" aria-live="polite">
+          <span x-text="totalCarimbos"></span>/4 carimbos
+        </span>
+      </div>
+
+      <!-- Grade das 4 Estações -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <template x-for="est in estacoesMeta" :key="est.id">
+          <button
+            type="button"
+            @click="irPara(est.id)"
+            :style="`background-color: ${est.corBg}; color: ${est.corTexto};`"
+            class="station-card group text-left rounded-2xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex items-stretch justify-between gap-4 min-h-[168px] touch-target"
+            :aria-label="`Estação ${est.numero}: ${est.titulo}. Duração ${est.tempo}. ${carimbos[est.id] ? 'Já carimbada' : 'Disponível para jogar'}`"
+          >
+            <div class="flex flex-col justify-between gap-4">
+              <div>
+                <p class="text-xs sm:text-sm font-bold tracking-[0.12em] uppercase opacity-90" x-text="`ESTAÇÃO ${est.numero} · ${est.tempo}`"></p>
+                <h3 class="font-display text-2xl sm:text-[1.75rem] leading-tight mt-2" x-text="est.titulo"></h3>
+              </div>
+              <p class="text-sm sm:text-[0.95rem] font-medium opacity-90" x-text="est.tags"></p>
+            </div>
+
+            <!-- Selo circular grande -->
+            <div class="flex items-center shrink-0">
+              <div
+                x-show="!carimbos[est.id]"
+                class="stamp-circle w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center text-xs sm:text-sm font-extrabold tracking-wide"
+                :class="est.id === 'estacao4' ? 'stamp-circle-dark' : ''"
+              >
+                <span class="flex items-center gap-1">
+                  JOGAR
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+              </div>
+
+              <div
+                x-show="carimbos[est.id]"
+                class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center text-center shadow-inner"
+                :class="est.id === 'estacao4' ? 'bg-ink text-white' : 'bg-white/20 text-white border-2 border-white'"
+              >
+                <svg class="w-8 h-8 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider">Carimbado</span>
+              </div>
+            </div>
+          </button>
+        </template>
+      </div>
+
+      <!-- Card Última Parada (largura total) -->
+      <button
+        type="button"
+        @click="irPara('ultima')"
+        class="mt-4 sm:mt-5 w-full bg-wine text-white text-left rounded-2xl px-6 sm:px-7 py-6 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 touch-target"
+      >
+        <div>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/85">
+            ÚLTIMA PARADA · 2 MIN
+          </p>
+          <h3 class="font-display text-2xl sm:text-[1.75rem] mt-1">
+            Pense na sua disciplina
+          </h3>
+        </div>
+        <span class="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-white/95 shrink-0">
+          <span x-text="totalCarimbos === 4 ? 'Passaporte completo · Abrir' : 'Melhor depois das 4 estações'"></span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </span>
+      </button>
+
+      <!-- Atalho para rever comprovante caso já tenha enviado -->
+      <div x-show="comprovante" class="mt-4 bg-white border-2 border-wine/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="text-sm sm:text-base">
+          <span class="font-bold text-wine">Passaporte enviado!</span>
+          Protocolo <strong x-text="comprovante?.protocolo"></strong>.
+        </div>
+        <button type="button" @click="irPara('comprovante')" class="px-4 py-2.5 rounded-xl bg-wine text-white font-bold text-sm touch-target">
+          Ver comprovante / PDF
+        </button>
+      </div>
+
+      <!-- Rodapé da Home -->
+      <footer class="mt-8 pt-6 border-t border-[#E5DFD7] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <p class="text-sm text-muted max-w-md leading-relaxed">
+          Não é um teste de "estilos de aprendizagem". É para perceber o que facilita e o que trava quando a forma muda.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            @click="irPara('mural')"
+            class="inline-flex items-center justify-center gap-2.5 bg-ink hover:bg-black text-white font-bold px-5 py-3 rounded-full shadow-sm transition touch-target"
+          >
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+            </svg>
+            <span>Mural do grupo</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ESTAÇÃO 1: APRENDER SEM EXPLICAÇÃO (ZORPS)                          -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'estacao1'" x-cloak class="animate-screen pb-16">
+      <!-- Cabeçalho Azul -->
+      <header class="bg-est1 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-white/90 hover:text-white mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/85">
+            ESTAÇÃO 1 DE 4 · 3 MIN
+          </p>
+          <h1 id="heading-estacao1" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Aprender sem explicação
+          </h1>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+        <h2 class="font-display text-2xl sm:text-3xl leading-snug text-ink mb-6">
+          Isto é um <span class="text-est1">Zorp</span>. Isto não é.<br />
+          Descubra a regra.
+        </h2>
+
+        <!-- Quadros de Exemplos -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8">
+          <!-- Zorps -->
+          <div class="md:col-span-5 bg-[#EEF2FA] rounded-2xl p-5 border border-est1/15">
+            <p class="flex items-center gap-2 text-sm sm:text-base font-bold text-est1 mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+              Zorps
+            </p>
+            <div class="flex items-center justify-around gap-3">
+              <template x-for="ex in zorpExemplosSim" :key="ex.id">
+                <div class="w-20 h-20 sm:w-24 sm:h-24" x-html="renderZorp(ex, 'w-full h-full')"></div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Não são Zorps -->
+          <div class="md:col-span-7 bg-white rounded-2xl p-5 border border-[#E5DFD7]">
+            <p class="flex items-center gap-2 text-sm sm:text-base font-bold text-muted mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+              Não são Zorps
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-center justify-items-center">
+              <template x-for="ex in zorpExemplosNao" :key="ex.id">
+                <div class="w-20 h-20 sm:w-20 sm:h-20" x-html="renderZorp(ex, 'w-full h-full')"></div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contador e Grade de 8 Desafios -->
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl sm:text-2xl text-ink">
+            E estas? <span class="font-sans font-semibold text-muted" x-text="`${est1ResolvidosCount}/8`"></span>
+          </h3>
+          <span x-show="est1.tentativasErradas > 0" class="text-sm font-semibold text-muted" x-text="`${est1.tentativasErradas} tentativa(s) errada(s)`"></span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <template x-for="item in est1.itens" :key="item.id">
+            <div
+              class="rounded-2xl p-4 sm:p-5 border-2 transition-all flex flex-col items-center justify-between gap-4"
+              :class="[
+                item.resolvido && item.isZorp ? 'bg-[#EEF2FA] border-est1' : 'bg-white border-[#E5DFD7]',
+                est1.erroCardId === item.id ? 'animate-shake border-est3 bg-red-50' : ''
+              ]"
+            >
+              <!-- Figura Zorp grande -->
+              <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center" x-html="renderZorp(item, 'w-full h-full')"></div>
+
+              <!-- Botões de escolha (antes de resolver) -->
+              <div x-show="!item.resolvido" class="grid grid-cols-2 gap-2 w-full">
+                <button
+                  type="button"
+                  @click="responderZorp(item.id, true)"
+                  class="touch-target rounded-full bg-est1 hover:bg-blue-900 text-white flex items-center justify-center transition"
+                  :aria-label="`Marcar ${item.alt} como Zorp`"
+                >
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  @click="responderZorp(item.id, false)"
+                  class="touch-target rounded-full bg-white hover:bg-gray-100 text-ink border-2 border-ink/40 flex items-center justify-center transition"
+                  :aria-label="`Marcar ${item.alt} como Não é Zorp`"
+                >
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Estado resolvido -->
+              <div x-show="item.resolvido" class="py-2 text-base font-bold flex items-center gap-1.5" :class="item.isZorp ? 'text-est1' : 'text-muted'">
+                <template x-if="item.isZorp">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                    Zorp
+                  </span>
+                </template>
+                <template x-if="!item.isZorp">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                    Não
+                  </span>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Link Desistir -->
+        <div x-show="!est1.concluidoDesafio" class="mt-6">
+          <button
+            type="button"
+            @click="desistirZorp()"
+            class="underline text-base font-semibold text-ink hover:text-est1 py-2 touch-target"
+          >
+            Desisto, me explica a regra
+          </button>
+        </div>
+
+        <!-- Caixa Azul A REGRA + Reflexão -->
+        <div x-show="est1.concluidoDesafio" x-cloak class="mt-8 space-y-8 animate-screen">
+          <div class="bg-est1 text-white rounded-2xl p-6 sm:p-7 shadow-sm">
+            <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/80 mb-2">A REGRA</p>
+            <p class="font-display text-2xl sm:text-3xl leading-snug">
+              Figura fechada com exatamente <span class="underline decoration-2 underline-offset-4">um</span> ponto dentro. Cor e tamanho não importam.
+            </p>
+            <p class="mt-4 text-sm sm:text-base text-white/85">
+              <span x-text="`${est1.tempoSegundos}s`"></span> ·
+              <span x-text="est1.desistiu ? 'Você pediu para ver a regra' : `${est1.tentativasErradas} tentativa(s) errada(s)`"></span>
+            </p>
+          </div>
+
+          <!-- Pergunta 1: Em uma palavra -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <label for="est1-palavra" class="font-display text-lg sm:text-xl text-ink shrink-0">
+              Em uma palavra: o que você fez primeiro?
+            </label>
+            <input
+              id="est1-palavra"
+              type="text"
+              x-model="est1.palavra"
+              @input="persistir()"
+              placeholder="comparei, contei, chutei..."
+              class="w-full sm:max-w-sm bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-est1 touch-target"
+            />
+          </div>
+
+          <!-- Pergunta 2: Primeira reação -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Diante de informação só visual, sua primeira reação foi...
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="opcao in [
+                'Procurei padrões por conta própria',
+                'Fui testando e errando até acertar',
+                'Falei comigo mesmo(a) para organizar a ideia',
+                'Senti desconforto e quis uma explicação'
+              ]" :key="opcao">
+                <button
+                  type="button"
+                  @click="est1.reacao = opcao; persistir()"
+                  :aria-pressed="est1.reacao === opcao"
+                  class="text-left px-5 py-4 rounded-xl border-2 font-medium transition touch-target"
+                  :class="est1.reacao === opcao ? 'bg-[#EEF2FA] border-est1 text-est1 font-bold' : 'bg-white border-[#DCD5CC] text-ink hover:border-est1/50'"
+                  x-text="opcao"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <!-- Pergunta 3: Emojis -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Como você se sentiu?
+            </legend>
+            <div class="flex flex-wrap gap-3">
+              <template x-for="em in emojis" :key="em.valor">
+                <button
+                  type="button"
+                  @click="est1.sentimento = em.valor; persistir()"
+                  :aria-label="em.label"
+                  :aria-pressed="est1.sentimento === em.valor"
+                  class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center text-3xl transition"
+                  :class="est1.sentimento === em.valor ? 'bg-[#EEF2FA] border-est1 scale-105 shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-est1/50'"
+                  x-text="em.emoji"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <!-- Carimbar -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              @click="carimbarEst1()"
+              :disabled="!podeCarimbarEst1"
+              class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+              :class="podeCarimbarEst1 ? 'bg-est1 hover:bg-blue-900 text-white shadow-sm' : 'bg-est1/35 text-white cursor-not-allowed'"
+            >
+              Carimbar passaporte
+            </button>
+            <span x-show="!podeCarimbarEst1" class="text-sm sm:text-base text-muted">
+              Responda às perguntas acima.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ESTAÇÃO 2: MÃO NA MASSA (GANGORRA INTERATIVA)                       -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'estacao2'" x-cloak class="animate-screen pb-16">
+      <!-- Cabeçalho Verde -->
+      <header class="bg-est2 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-white/90 hover:text-white mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/85">
+            ESTAÇÃO 2 DE 4 · 4 MIN
+          </p>
+          <h1 id="heading-estacao2" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Mão na massa
+          </h1>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+        <!-- Título + Barras de progresso dos 4 níveis -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl text-ink">Equilibre a gangorra.</h2>
+            <p class="font-display text-xl sm:text-2xl text-muted mt-0.5">Sem ler nada antes. Só mexa.</p>
+          </div>
+          <div class="flex items-center gap-2" aria-label="Progresso dos níveis">
+            <template x-for="idx in [0, 1, 2, 3]" :key="idx">
+              <span
+                class="h-2.5 w-10 rounded-full transition-colors"
+                :class="est2.concluidoDesafio || idx < est2.nivelAtualIdx ? 'bg-est2' : (idx === est2.nivelAtualIdx ? 'bg-est2/45' : 'bg-[#DDD8D1]')"
+              ></span>
+            </template>
+          </div>
+        </div>
+
+        <!-- Área interativa da Gangorra -->
+        <div x-show="!est2.concluidoDesafio" class="space-y-5">
+          <div class="bg-[#E6F4EC] rounded-3xl border border-est2/15 overflow-hidden pt-10 pb-0 px-3 sm:px-8 relative">
+            <!-- Badge de status -->
+            <div class="flex items-center justify-between mb-6 text-sm font-bold text-est2">
+              <span x-text="`Nível ${est2.nivelAtualIdx + 1} de 4`"></span>
+              <span x-show="est2.nivelEquilibrado" class="px-3 py-1 rounded-full bg-est2 text-white">
+                ✓ Equilibrado!
+              </span>
+              <span x-show="!est2.nivelEquilibrado" class="text-xs sm:text-sm font-medium text-muted">
+                Toque no bloco verde e depois na marcação
+              </span>
+            </div>
+
+            <!-- Cena da Gangorra -->
+            <div class="relative h-56 sm:h-64 flex flex-col items-center justify-end pb-4">
+              <!-- Barra giratória -->
+              <div
+                class="seesaw-beam w-full max-w-2xl relative z-10 mb-11"
+                :style="`transform: rotate(${anguloGangorra}deg);`"
+              >
+                <!-- Slots sobre a barra: -4,-3,-2,-1 | centro | +1,+2,+3,+4 -->
+                <div class="grid grid-cols-9 items-end gap-1 px-2 mb-1">
+                  <!-- Esquerda (-4 a -1) -->
+                  <template x-for="pos in [-4, -3, -2, -1]" :key="'l'+pos">
+                    <div class="flex flex-col items-center justify-end min-h-[84px]">
+                      <!-- Peso fixo -->
+                      <template x-if="pesoFixoNaPosicao[pos]">
+                        <div class="flex flex-col gap-0.5 mb-1" :aria-label="`Peso fixo de ${pesoFixoNaPosicao[pos]} blocos na posição ${Math.abs(pos)} à esquerda`">
+                          <template x-for="b in pesoFixoNaPosicao[pos]" :key="b">
+                            <div class="w-10 sm:w-14 h-5 sm:h-6 bg-[#2B211E] rounded-sm flex items-center justify-center shadow-sm">
+                              <span class="w-2 h-2 rounded-full bg-white/85"></span>
+                            </div>
+                          </template>
+                        </div>
+                      </template>
+
+                      <!-- Peso colocado pelo usuário na esquerda (caso escolha) -->
+                      <template x-if="!pesoFixoNaPosicao[pos] && est2.pecasColocadas[pos]">
+                        <button
+                          type="button"
+                          @click="interagirSlotGangorra(pos)"
+                          class="flex flex-col gap-0.5 mb-1 focus-visible:outline-est2"
+                          :aria-label="`Remover seu bloco de peso ${est2.pecasColocadas[pos].weight} da posição ${Math.abs(pos)} à esquerda`"
+                        >
+                          <template x-for="b in est2.pecasColocadas[pos].weight" :key="b">
+                            <div class="w-10 sm:w-14 h-5 sm:h-6 bg-est2 rounded-sm flex items-center justify-center shadow-sm">
+                              <span class="w-2 h-2 rounded-full bg-white"></span>
+                            </div>
+                          </template>
+                        </button>
+                      </template>
+
+                      <!-- Botão de alvo do slot (vazio) -->
+                      <button
+                        x-show="!pesoFixoNaPosicao[pos] && !est2.pecasColocadas[pos]"
+                        type="button"
+                        @click="interagirSlotGangorra(pos)"
+                        @dragover.prevent
+                        @drop="soltarNoSlot($event, pos)"
+                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl border-2 border-dashed border-est2/40 hover:border-est2 hover:bg-est2/15 flex items-center justify-center text-xs font-bold text-est2/80 mb-1 transition"
+                        :aria-label="`Colocar bloco na posição ${Math.abs(pos)} à esquerda`"
+                        x-text="Math.abs(pos)"
+                      ></button>
+                    </div>
+                  </template>
+
+                  <!-- Centro (Eixo) -->
+                  <div class="flex items-end justify-center min-h-[84px]">
+                    <span class="w-3 h-3 rounded-full bg-[#2B211E]/40 mb-2"></span>
+                  </div>
+
+                  <!-- Direita (+1 a +4) -->
+                  <template x-for="pos in [1, 2, 3, 4]" :key="'r'+pos">
+                    <div class="flex flex-col items-center justify-end min-h-[84px]">
+                      <!-- Peso colocado pelo usuário -->
+                      <template x-if="est2.pecasColocadas[pos]">
+                        <button
+                          type="button"
+                          @click="interagirSlotGangorra(pos)"
+                          class="flex flex-col gap-0.5 mb-1"
+                          :aria-label="`Remover seu bloco de peso ${est2.pecasColocadas[pos].weight} da posição ${pos} à direita`"
+                        >
+                          <template x-for="b in est2.pecasColocadas[pos].weight" :key="b">
+                            <div class="w-10 sm:w-14 h-5 sm:h-6 bg-est2 rounded-sm flex items-center justify-center shadow-sm">
+                              <span class="w-2 h-2 rounded-full bg-white"></span>
+                            </div>
+                          </template>
+                        </button>
+                      </template>
+
+                      <!-- Alvo grande clicável/tocável -->
+                      <button
+                        x-show="!est2.pecasColocadas[pos]"
+                        type="button"
+                        @click="interagirSlotGangorra(pos)"
+                        @dragover.prevent
+                        @drop="soltarNoSlot($event, pos)"
+                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl border-2 border-dashed flex items-center justify-center text-sm font-extrabold mb-1 transition"
+                        :class="est2.pecaSelecionadaId ? 'border-est2 bg-est2/15 text-est2 animate-pulse' : 'border-est2/45 hover:border-est2 hover:bg-est2/10 text-est2'"
+                        :aria-label="`Colocar bloco na posição ${pos} à direita`"
+                        x-text="pos"
+                      ></button>
+                    </div>
+                  </template>
+                </div>
+
+                <!-- Prancha de madeira com marcações -->
+                <div class="h-4 sm:h-5 w-full bg-[#785437] rounded-full shadow-md grid grid-cols-9 items-center px-2">
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                  <span class="mx-auto w-1.5 h-2.5 bg-[#E6D6C3] rounded-full"></span>
+                </div>
+              </div>
+
+              <!-- Triângulo de apoio (Fulcro) -->
+              <svg viewBox="0 0 120 75" class="w-24 sm:w-28 h-14 sm:h-16 absolute bottom-3 z-0" aria-hidden="true">
+                <polygon points="60,4 114,72 6,72" fill="#2B211E" />
+              </svg>
+            </div>
+
+            <!-- Chão -->
+            <div class="h-3.5 bg-[#CFE8D9] -mx-3 sm:-mx-8"></div>
+          </div>
+
+          <!-- Bandeja de peças verdes + Recomeçar + Manual -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <template x-for="peca in pecasNaBandeja" :key="peca.id">
+                <button
+                  type="button"
+                  draggable="true"
+                  @dragstart="iniciarDragPeca($event, peca.id)"
+                  @click="selecionarPecaBandeja(peca.id)"
+                  :aria-pressed="est2.pecaSelecionadaId === peca.id"
+                  :aria-label="`Bloco verde de peso ${peca.weight}. Toque para selecionar e depois toque em um número na gangorra.`"
+                  class="bg-white rounded-2xl p-3 border-2 shadow-sm transition flex flex-col items-center gap-1 min-w-[84px] min-h-[76px] justify-center"
+                  :class="est2.pecaSelecionadaId === peca.id ? 'border-est2 ring-4 ring-est2/25 scale-105' : 'border-[#DCD5CC] hover:border-est2'"
+                >
+                  <div class="flex flex-col gap-0.5">
+                    <template x-for="b in peca.weight" :key="b">
+                      <div class="w-14 h-5 bg-est2 rounded-sm flex items-center justify-center">
+                        <span class="w-2 h-2 rounded-full bg-white"></span>
+                      </div>
+                    </template>
+                  </div>
+                  <span class="text-xs font-bold text-est2 mt-0.5" x-text="`Peso ${peca.weight}`"></span>
+                </button>
+              </template>
+
+              <p x-show="pecasNaBandeja.length === 0 && !est2.nivelEquilibrado" class="text-sm font-medium text-muted">
+                Todos os blocos estão na gangorra. Toque em um bloco verde na barra para movê-lo.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <button
+                type="button"
+                @click="recomecarNivelGangorra()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-full border-2 border-[#DCD5CC] bg-white hover:bg-gray-50 font-semibold text-muted touch-target"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                Recomeçar
+              </button>
+
+              <button
+                type="button"
+                @click="abrirManualGangorra()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-full border-2 border-ink bg-white hover:bg-gray-50 font-bold text-ink touch-target"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                </svg>
+                Manual
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado da Estação 2 + Reflexão (fiel ao print) -->
+        <div x-show="est2.concluidoDesafio" x-cloak class="space-y-8 animate-screen">
+          <div class="bg-est2 text-white rounded-2xl p-6 sm:p-7 shadow-sm">
+            <h3 class="font-display text-2xl sm:text-3xl" x-text="`4 níveis equilibrados em ${est2.tempoSegundos}s.`"></h3>
+            <p class="mt-2 text-base text-white/95" x-text="est2.abriuManual === 0
+              ? 'Sem abrir o manual nenhuma vez. Você acabou de aprender o princípio da alavanca operando.'
+              : `Você consultou o manual ${est2.abriuManual} vez(es) e aplicou o princípio da alavanca na prática.`"></p>
+          </div>
+
+          <!-- Escala 1 a 5 -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Aprender mexendo, sem teoria antes, foi...
+            </legend>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-sm font-semibold text-muted">Frustrante</span>
+              <div class="flex items-center gap-2">
+                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                  <button
+                    type="button"
+                    @click="est2.escalaIntuitivo = n; persistir()"
+                    :aria-pressed="est2.escalaIntuitivo === n"
+                    :aria-label="`Nota ${n} de 5`"
+                    class="min-w-[52px] min-h-[52px] rounded-xl border-2 font-bold text-lg transition"
+                    :class="est2.escalaIntuitivo === n ? 'bg-est2 border-est2 text-white' : 'bg-white border-[#DCD5CC] text-ink hover:border-est2'"
+                    x-text="n"
+                  ></button>
+                </template>
+              </div>
+              <span class="text-sm font-semibold text-muted">Muito intuitivo</span>
+            </div>
+          </fieldset>
+
+          <!-- Quando quer explicação teórica -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Quando você costuma querer uma explicação teórica?
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="opcao in [
+                'Logo no início, para entender o objetivo',
+                'Quando travei em um obstáculo',
+                'Não senti, preferi descobrir sozinho(a)',
+                'Só no final, para conferir o que fiz'
+              ]" :key="opcao">
+                <button
+                  type="button"
+                  @click="est2.quandoTeoria = opcao; persistir()"
+                  :aria-pressed="est2.quandoTeoria === opcao"
+                  class="text-left px-5 py-4 rounded-xl border-2 font-medium transition touch-target"
+                  :class="est2.quandoTeoria === opcao ? 'bg-[#EBF6EE] border-est2 text-est2 font-bold' : 'bg-white border-[#DCD5CC] text-ink hover:border-est2/50'"
+                  x-text="opcao"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <!-- Como você se sentiu -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Como você se sentiu?
+            </legend>
+            <div class="flex flex-wrap gap-3">
+              <template x-for="em in emojis" :key="em.valor">
+                <button
+                  type="button"
+                  @click="est2.sentimento = em.valor; persistir()"
+                  :aria-label="em.label"
+                  :aria-pressed="est2.sentimento === em.valor"
+                  class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center text-3xl transition"
+                  :class="est2.sentimento === em.valor ? 'bg-[#EBF6EE] border-est2 scale-105 shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-est2/50'"
+                  x-text="em.emoji"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <!-- Carimbar -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              @click="carimbarEst2()"
+              :disabled="!podeCarimbarEst2"
+              class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+              :class="podeCarimbarEst2 ? 'bg-est2 hover:bg-green-800 text-white shadow-sm' : 'bg-est2/35 text-white cursor-not-allowed'"
+            >
+              Carimbar passaporte
+            </button>
+            <span x-show="!podeCarimbarEst2" class="text-sm sm:text-base text-muted">
+              Responda às perguntas acima.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal do Manual da Gangorra -->
+      <div
+        x-show="est2.modalManualAberto"
+        x-cloak
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manual-titulo"
+        class="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+        @keydown.escape.window="est2.modalManualAberto = false"
+      >
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl space-y-4">
+          <h3 id="manual-titulo" class="font-display text-2xl text-est2">Manual: Princípio da Alavanca</h3>
+          <p class="text-base text-ink leading-relaxed">
+            Para equilibrar a gangorra, o produto <strong>Peso × Distância</strong> do lado esquerdo precisa ser igual ao do lado direito.
+          </p>
+          <div class="bg-[#EBF6EE] rounded-2xl p-4 text-sm sm:text-base text-ink">
+            <strong>Exemplo:</strong> Um bloco de <strong>peso 2</strong> na posição <strong>3</strong> gera força <strong>6</strong> (2 × 3).
+            Ele equilibra com um bloco de <strong>peso 3</strong> na posição <strong>2</strong> do outro lado (3 × 2 = 6).
+          </div>
+          <button
+            type="button"
+            @click="est2.modalManualAberto = false"
+            class="w-full py-3.5 rounded-full bg-est2 text-white font-bold touch-target"
+          >
+            Entendi, voltar à gangorra
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ESTAÇÃO 3: SÓ OUVINDO (ÁUDIO SEM VOLTAR + DESENHO)                  -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'estacao3'" x-cloak class="animate-screen pb-16">
+      <!-- Cabeçalho Vermelho -->
+      <header class="bg-est3 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-white/90 hover:text-white mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/85">
+            ESTAÇÃO 3 DE 4 · 4 MIN
+          </p>
+          <h1 id="heading-estacao3" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Só ouvindo
+          </h1>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+        <h2 class="font-display text-2xl sm:text-3xl text-ink leading-snug">
+          Ouça e desenhe seguindo as direções.
+        </h2>
+        <p class="text-base sm:text-lg text-muted mt-1 mb-6">
+          Sem imagem de referência e sem voltar o áudio. Você só pode pausar e continuar.
+        </p>
+
+        <div x-show="!est3.concluidoDesafio" class="space-y-6">
+          <!-- Player grande acessível (APENAS Play/Pause, sem barra clicável de retrocesso) -->
+          <div class="bg-white rounded-3xl border-2 border-est3/25 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+              <button
+                type="button"
+                @click="alternarAudioEst3()"
+                :disabled="est3.audioStatus === 'ended'"
+                class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center shrink-0 transition shadow-md mx-auto sm:mx-0"
+                :class="est3.audioStatus === 'ended' ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-est3 hover:bg-red-900 text-white'"
+                :aria-label="est3.audioStatus === 'playing' ? 'Pausar áudio de instruções' : (est3.audioStatus === 'paused' ? 'Continuar áudio de onde parou' : 'Ouvir áudio de instruções')"
+              >
+                <!-- Play -->
+                <svg x-show="est3.audioStatus !== 'playing'" class="w-11 h-11 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <!-- Pause -->
+                <svg x-show="est3.audioStatus === 'playing'" class="w-11 h-11" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+              </button>
+
+              <div class="flex-1 space-y-2.5 text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                  <span class="font-display text-xl text-ink" x-text="
+                    est3.audioStatus === 'idle' ? 'Toque para iniciar as instruções' :
+                    est3.audioStatus === 'playing' ? 'Ouvindo instruções...' :
+                    est3.audioStatus === 'paused' ? 'Áudio pausado (retome de onde parou)' :
+                    'Áudio concluído'
+                  "></span>
+                  <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FCEEEE] text-est3">
+                    Não permite voltar
+                  </span>
+                </div>
+
+                <!-- Barra de progresso somente leitura -->
+                <div class="w-full h-3.5 bg-[#F2E6E6] rounded-full overflow-hidden" role="progressbar" :aria-valuenow="est3.progressoPercent" aria-valuemin="0" aria-valuemax="100">
+                  <div class="h-full bg-est3 transition-all duration-300" :style="`width: ${est3.progressoPercent}%`"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-sm font-semibold text-muted">
+                  <span x-text="est3.tempoAtualTexto"></span>
+                  <span x-text="`Pausas usadas: ${est3.pausas}`"></span>
+                  <span x-text="est3.duracaoTexto"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aviso discreto caso o arquivo MP3 oficial ainda não esteja na pasta -->
+            <p x-show="est3.usandoDemoTTS" class="mt-4 text-xs sm:text-sm bg-[#FFF9DB] border border-est4 rounded-xl px-4 py-2.5 text-ink">
+              <strong>Modo demonstração ativo:</strong> arquivo <code>assets/audio/estacao-3.mp3</code> ainda não encontrado — usando narração simulada em português para testes. Assim que salvar o áudio oficial na pasta, ele tocará automaticamente.
+            </p>
+
+            <!-- Recurso de acessibilidade PcD (surdez / deficiência auditiva) -->
+            <div class="mt-4 pt-3 border-t border-[#EFEAE4] flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                @click="est3.mostrarTranscricaoPcD = !est3.mostrarTranscricaoPcD"
+                class="text-sm font-semibold underline text-muted hover:text-est3 py-1.5"
+              >
+                <span x-text="est3.mostrarTranscricaoPcD ? 'Ocultar alternativa acessível em texto' : 'Acessibilidade (PcD auditiva): ler instruções em texto'"></span>
+              </button>
+            </div>
+
+            <div x-show="est3.mostrarTranscricaoPcD" x-cloak class="mt-3 p-4 rounded-2xl bg-[#FCEEEE] text-sm sm:text-base text-ink space-y-2">
+              <p class="font-bold text-est3">Alternativa acessível (para docentes com deficiência auditiva):</p>
+              <ol class="list-decimal pl-5 space-y-1">
+                <template x-for="(linha, i) in demoRoteiroEst3" :key="i">
+                  <li x-text="linha"></li>
+                </template>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Área de desenho integrada -->
+          <div class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-display text-lg sm:text-xl text-ink">Seu desenho</h3>
+
+              <!-- Opção de desenhar em folha física -->
+              <label class="inline-flex items-center gap-2.5 text-sm sm:text-base font-medium text-ink cursor-pointer">
+                <input type="checkbox" x-model="est3.desenhouNoPapel" class="w-5 h-5 accent-est3 rounded" />
+                <span>Estou desenhando no papel</span>
+              </label>
+            </div>
+
+            <!-- Controles grandes do Canvas -->
+            <div x-show="!est3.desenhouNoPapel" class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2" role="group" aria-label="Cores do pincel">
+                  <template x-for="cor in ['#1F1B18', '#A60B0B', '#122D7B', '#007A2F']" :key="cor">
+                    <button
+                      type="button"
+                      @click="selecionarCorEst3(cor)"
+                      :style="`background-color: ${cor}`"
+                      :aria-label="`Selecionar cor ${cor}`"
+                      class="w-11 h-11 rounded-full border-4 transition"
+                      :class="!est3.borrachaAtiva && est3.corPincel === cor ? 'border-est4 scale-110 shadow' : 'border-white shadow-sm'"
+                    ></button>
+                  </template>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    @click="alternarBorrachaEst3()"
+                    :aria-pressed="est3.borrachaAtiva"
+                    class="px-4 py-2.5 rounded-xl border-2 text-sm font-bold touch-target"
+                    :class="est3.borrachaAtiva ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#DCD5CC]'"
+                  >
+                    Borracha
+                  </button>
+                  <button type="button" @click="desfazerEst3()" class="px-4 py-2.5 rounded-xl border-2 border-[#DCD5CC] bg-white text-sm font-bold text-ink touch-target">
+                    Desfazer
+                  </button>
+                  <button type="button" @click="limparEst3()" class="px-4 py-2.5 rounded-xl border-2 border-[#DCD5CC] bg-white text-sm font-bold text-est3 touch-target">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+
+              <div class="border-2 border-[#DCD5CC] rounded-2xl overflow-hidden bg-white">
+                <canvas
+                  id="canvas-estacao-3"
+                  class="drawing-canvas w-full h-72 sm:h-80 block"
+                  aria-label="Área de desenho para seguir as instruções do áudio"
+                ></canvas>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                type="button"
+                @click="concluirDesenhoEst3()"
+                :disabled="!podeConcluirDesenhoEst3"
+                class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+                :class="podeConcluirDesenhoEst3 ? 'bg-est3 hover:bg-red-900 text-white shadow-sm' : 'bg-est3/35 text-white cursor-not-allowed'"
+              >
+                Concluir desenho
+              </button>
+              <span x-show="!podeConcluirDesenhoEst3" class="text-sm text-muted">
+                Inicie o áudio e faça seu desenho (na tela ou marcando a opção no papel).
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado da Estação 3 + Reflexão -->
+        <div x-show="est3.concluidoDesafio" x-cloak class="space-y-8 animate-screen">
+          <div class="bg-est3 text-white rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div>
+              <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/80">EXPERIÊNCIA AUDITIVA</p>
+              <h3 class="font-display text-2xl sm:text-3xl mt-1">Desenho finalizado!</h3>
+              <p class="mt-2 text-base text-white/90">
+                Você usou <strong x-text="est3.pausas"></strong> pausa(s) acompanhando instruções apenas por voz, sem referência visual e sem poder voltar.
+              </p>
+            </div>
+            <img
+              x-show="est3.desenhoPreview"
+              :src="est3.desenhoPreview"
+              alt="Miniatura do desenho que você fez"
+              class="w-36 h-28 object-contain bg-white rounded-xl p-1 border-2 border-white/50 shrink-0"
+            />
+          </div>
+
+          <!-- Escala 1 a 5 -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Acompanhar instruções só ouvindo, sem poder voltar, foi...
+            </legend>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-sm font-semibold text-muted">Muito difícil</span>
+              <div class="flex items-center gap-2">
+                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                  <button
+                    type="button"
+                    @click="est3.escalaDificuldade = n; persistir()"
+                    :aria-pressed="est3.escalaDificuldade === n"
+                    class="min-w-[52px] min-h-[52px] rounded-xl border-2 font-bold text-lg transition"
+                    :class="est3.escalaDificuldade === n ? 'bg-est3 border-est3 text-white' : 'bg-white border-[#DCD5CC] text-ink hover:border-est3'"
+                    x-text="n"
+                  ></button>
+                </template>
+              </div>
+              <span class="text-sm font-semibold text-muted">Muito tranquilo</span>
+            </div>
+          </fieldset>
+
+          <!-- O que mais sentiu falta -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              O que você mais sentiu falta durante o áudio?
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="opcao in [
+                'De um apoio visual ou imagem de referência',
+                'De poder voltar e ouvir novamente',
+                'De ler as instruções escritas no meu ritmo',
+                'Não senti falta, acompanhei bem só ouvindo'
+              ]" :key="opcao">
+                <button
+                  type="button"
+                  @click="est3.oQueFaltou = opcao; persistir()"
+                  :aria-pressed="est3.oQueFaltou === opcao"
+                  class="text-left px-5 py-4 rounded-xl border-2 font-medium transition touch-target"
+                  :class="est3.oQueFaltou === opcao ? 'bg-[#FCEEEE] border-est3 text-est3 font-bold' : 'bg-white border-[#DCD5CC] text-ink hover:border-est3/50'"
+                  x-text="opcao"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <!-- Emojis -->
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Como você se sentiu?
+            </legend>
+            <div class="flex flex-wrap gap-3">
+              <template x-for="em in emojis" :key="em.valor">
+                <button
+                  type="button"
+                  @click="est3.sentimento = em.valor; persistir()"
+                  :aria-label="em.label"
+                  :aria-pressed="est3.sentimento === em.valor"
+                  class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center text-3xl transition"
+                  :class="est3.sentimento === em.valor ? 'bg-[#FCEEEE] border-est3 scale-105 shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-est3/50'"
+                  x-text="em.emoji"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              @click="carimbarEst3()"
+              :disabled="!podeCarimbarEst3"
+              class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+              :class="podeCarimbarEst3 ? 'bg-est3 hover:bg-red-900 text-white shadow-sm' : 'bg-est3/35 text-white cursor-not-allowed'"
+            >
+              Carimbar passaporte
+            </button>
+            <span x-show="!podeCarimbarEst3" class="text-sm sm:text-base text-muted">
+              Responda às perguntas acima.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ESTAÇÃO 4: OUTRAS FORMAS DE RESPONDER                               -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'estacao4'" x-cloak class="animate-screen pb-16">
+      <!-- Cabeçalho Amarelo -->
+      <header class="bg-est4 text-ink">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-ink/85 hover:text-ink mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-ink/80">
+            ESTAÇÃO 4 DE 4 · 3 MIN
+          </p>
+          <h1 id="heading-estacao4" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Outras formas de responder
+          </h1>
+        </div>
+      </header>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+        <h2 class="font-display text-2xl sm:text-3xl leading-snug text-ink mb-6">
+          Explique um conceito da sua disciplina para um estudante de 14 anos.
+        </h2>
+
+        <div x-show="!est4.concluidoDesafio" class="space-y-7">
+          <!-- Campo Conceito -->
+          <div class="max-w-xl">
+            <label for="est4-conceito" class="block text-base font-bold text-ink mb-2">
+              Qual conceito?
+            </label>
+            <input
+              id="est4-conceito"
+              type="text"
+              x-model="est4.conceito"
+              @input="persistir()"
+              placeholder="Ex.: CSS, fotossíntese, inflação, banco de dados..."
+              class="w-full bg-white border-2 border-[#DCD5CC] rounded-2xl px-4 py-3.5 text-ink focus:border-ink touch-target"
+            />
+          </div>
+
+          <!-- Escolha como responder (4 cards grandes com ícones bem visíveis) -->
+          <fieldset>
+            <legend class="font-display text-xl sm:text-2xl text-ink mb-4">
+              Escolha como responder
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <!-- Falando -->
+              <button
+                type="button"
+                @click="escolherModoEst4('falando')"
+                :aria-pressed="est4.modo === 'falando'"
+                class="text-left rounded-2xl p-5 border-2 transition flex flex-col gap-3 touch-target"
+                :class="est4.modo === 'falando' ? 'bg-[#FFF9DB] border-ink shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-ink/50'"
+              >
+                <svg class="w-10 h-10 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+                </svg>
+                <div>
+                  <p class="font-display text-xl text-ink">Falando</p>
+                  <p class="text-sm text-muted mt-0.5">Áudio de 30s</p>
+                </div>
+              </button>
+
+              <!-- Desenhando -->
+              <button
+                type="button"
+                @click="escolherModoEst4('desenhando')"
+                :aria-pressed="est4.modo === 'desenhando'"
+                class="text-left rounded-2xl p-5 border-2 transition flex flex-col gap-3 touch-target"
+                :class="est4.modo === 'desenhando' ? 'bg-[#FFF9DB] border-ink shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-ink/50'"
+              >
+                <svg class="w-10 h-10 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+                </svg>
+                <div>
+                  <p class="font-display text-xl text-ink">Desenhando</p>
+                  <p class="text-sm text-muted mt-0.5">Esquema ou mapa</p>
+                </div>
+              </button>
+
+              <!-- Escrevendo -->
+              <button
+                type="button"
+                @click="escolherModoEst4('escrevendo')"
+                :aria-pressed="est4.modo === 'escrevendo'"
+                class="text-left rounded-2xl p-5 border-2 transition flex flex-col gap-3 touch-target"
+                :class="est4.modo === 'escrevendo' ? 'bg-[#FFF9DB] border-ink shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-ink/50'"
+              >
+                <svg class="w-10 h-10 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75h15M12 6.75v12.75m-3.75 0h7.5" />
+                </svg>
+                <div>
+                  <p class="font-display text-xl text-ink">Escrevendo</p>
+                  <p class="text-sm text-muted mt-0.5">Até 3 linhas</p>
+                </div>
+              </button>
+
+              <!-- Mostrando -->
+              <button
+                type="button"
+                @click="escolherModoEst4('mostrando')"
+                :aria-pressed="est4.modo === 'mostrando'"
+                class="text-left rounded-2xl p-5 border-2 transition flex flex-col gap-3 touch-target"
+                :class="est4.modo === 'mostrando' ? 'bg-[#FFF9DB] border-ink shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-ink/50'"
+              >
+                <svg class="w-10 h-10 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
+                </svg>
+                <div>
+                  <p class="font-display text-xl text-ink">Mostrando</p>
+                  <p class="text-sm text-muted mt-0.5">Foto de um objeto</p>
+                </div>
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- Painel dinâmico conforme o modo escolhido -->
+          <div x-show="est4.modo" x-cloak class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-5 sm:p-6 space-y-5 animate-screen">
+            <!-- MODO 1: FALANDO (30s) -->
+            <div x-show="est4.modo === 'falando'" class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 class="font-display text-xl text-ink">Grave sua explicação (máx. 30s)</h3>
+                  <p class="text-sm text-muted">Toque no microfone para começar e novamente para parar.</p>
+                </div>
+                <div class="font-display text-3xl text-ink tabular-nums" x-text="`00:${String(est4.segundosRestantes).padStart(2, '0')}`"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button
+                  x-show="!est4.gravando"
+                  type="button"
+                  @click="iniciarGravacaoEst4()"
+                  class="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-est3 hover:bg-red-900 text-white font-bold touch-target"
+                >
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+                  </svg>
+                  <span x-text="est4.audioUrl ? 'Gravar novamente' : 'Iniciar gravação'"></span>
+                </button>
+
+                <button
+                  x-show="est4.gravando"
+                  type="button"
+                  @click="pararGravacaoEst4()"
+                  class="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-ink text-white font-bold touch-target"
+                >
+                  <span class="w-3.5 h-3.5 rounded-full bg-red-500 recording-dot"></span>
+                  <span>Parar gravação</span>
+                </button>
+              </div>
+
+              <p x-show="est4.erroMicrofone" class="text-sm font-semibold text-est3 bg-[#FCEEEE] rounded-xl p-3" x-text="est4.erroMicrofone"></p>
+
+              <div x-show="est4.audioUrl" class="pt-2">
+                <p class="text-sm font-bold text-ink mb-2">Ouça sua gravação:</p>
+                <audio :src="est4.audioUrl" controls class="w-full"></audio>
+              </div>
+              <p x-show="!est4.audioUrl && est4.audioDuracao > 0" class="text-sm font-semibold text-est2 bg-[#EBF6EE] rounded-xl p-3">
+                Áudio registrado anteriormente (<span x-text="est4.audioDuracao"></span>s). Você pode gravar novamente ou confirmar.
+              </p>
+            </div>
+
+            <!-- MODO 2: DESENHANDO -->
+            <div x-show="est4.modo === 'desenhando'" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-display text-xl text-ink">Desenhe seu esquema ou mapa</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <template x-for="cor in ['#1F1B18', '#122D7B', '#007A2F', '#A60B0B']" :key="cor">
+                    <button
+                      type="button"
+                      @click="selecionarCorEst4(cor)"
+                      :style="`background-color: ${cor}`"
+                      :aria-label="`Selecionar cor ${cor}`"
+                      class="w-10 h-10 rounded-full border-4"
+                      :class="!est4.borrachaAtiva && est4.corPincel === cor ? 'border-est4 scale-110' : 'border-white shadow-sm'"
+                    ></button>
+                  </template>
+                  <button type="button" @click="alternarBorrachaEst4()" class="px-3.5 py-2 rounded-xl border-2 text-sm font-bold touch-target" :class="est4.borrachaAtiva ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#DCD5CC]'">Borracha</button>
+                  <button type="button" @click="est4._pad && est4._pad.undo()" class="px-3.5 py-2 rounded-xl border-2 border-[#DCD5CC] bg-white text-sm font-bold touch-target">Desfazer</button>
+                  <button type="button" @click="est4._pad && est4._pad.clear()" class="px-3.5 py-2 rounded-xl border-2 border-[#DCD5CC] bg-white text-sm font-bold text-est3 touch-target">Limpar</button>
+                </div>
+              </div>
+              <div class="border-2 border-[#DCD5CC] rounded-2xl overflow-hidden bg-white">
+                <canvas id="canvas-estacao-4" class="drawing-canvas w-full h-72 sm:h-80 block" aria-label="Área de desenho para explicar o conceito"></canvas>
+              </div>
+            </div>
+
+            <!-- MODO 3: ESCREVENDO -->
+            <div x-show="est4.modo === 'escrevendo'" class="space-y-3">
+              <label for="est4-texto" class="block font-display text-xl text-ink">
+                Escreva sua explicação em até 3 linhas
+              </label>
+              <textarea
+                id="est4-texto"
+                rows="3"
+                maxlength="240"
+                x-model="est4.textoResposta"
+                @input="persistir()"
+                placeholder="Como você explicaria esse conceito de forma simples para um adolescente de 14 anos?"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-2xl p-4 text-ink focus:border-ink"
+              ></textarea>
+              <p class="text-sm text-muted text-right" x-text="`${est4.textoResposta.length}/240 caracteres`"></p>
+            </div>
+
+            <!-- MODO 4: MOSTRANDO (FOTO) -->
+            <div x-show="est4.modo === 'mostrando'" class="space-y-4">
+              <h3 class="font-display text-xl text-ink">Fotografe ou envie um objeto que represente o conceito</h3>
+              <label class="inline-flex items-center gap-3 px-6 py-4 rounded-2xl border-2 border-dashed border-ink/50 bg-[#FFF9DB]/50 hover:bg-[#FFF9DB] cursor-pointer font-bold text-ink touch-target">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
+                </svg>
+                <span x-text="est4.fotoDataUrl ? 'Trocar foto' : 'Tirar foto ou escolher da galeria'"></span>
+                <input type="file" accept="image/*" @change="processarFotoEst4($event)" class="sr-only" />
+              </label>
+
+              <div x-show="est4.fotoDataUrl" class="pt-2">
+                <img :src="est4.fotoDataUrl" alt="Prévia da foto enviada" class="max-h-64 rounded-2xl border-2 border-[#DCD5CC] object-contain" />
+              </div>
+            </div>
+
+            <!-- Botão Confirmar resposta -->
+            <div class="pt-3 border-t border-[#EFEAE4] flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                @click="confirmarRespostaEst4()"
+                :disabled="!podeConfirmarRespostaEst4"
+                class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+                :class="podeConfirmarRespostaEst4 ? 'bg-ink hover:bg-black text-white shadow-sm' : 'bg-ink/30 text-white cursor-not-allowed'"
+              >
+                Confirmar resposta
+              </button>
+              <span x-show="!podeConfirmarRespostaEst4" class="text-sm text-muted">
+                Preencha o conceito acima e finalize sua resposta neste formato.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco de Reflexão da Estação 4 (mesmo padrão das Estações 1 e 2) -->
+        <div x-show="est4.concluidoDesafio" x-cloak class="space-y-8 animate-screen">
+          <div class="bg-est4 text-ink rounded-2xl p-6 sm:p-7 shadow-sm">
+            <p class="text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-ink/75">RESPOSTA REGISTRADA</p>
+            <h3 class="font-display text-2xl sm:text-3xl mt-1">
+              Você explicou "<span x-text="est4.conceito"></span>" usando o modo <span class="underline" x-text="est4.modo"></span>.
+            </h3>
+            <button type="button" @click="est4.concluidoDesafio = false" class="mt-3 text-sm font-bold underline">
+              Alterar minha resposta
+            </button>
+          </div>
+
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Por que você escolheu esse formato para responder?
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="opcao in [
+                'É o jeito em que me expresso melhor',
+                'Pareceu o mais direto para esse conceito',
+                'Quis testar algo diferente do que costumo pedir',
+                'Foi o mais confortável no momento'
+              ]" :key="opcao">
+                <button
+                  type="button"
+                  @click="est4.motivoEscolha = opcao; persistir()"
+                  :aria-pressed="est4.motivoEscolha === opcao"
+                  class="text-left px-5 py-4 rounded-xl border-2 font-medium transition touch-target"
+                  :class="est4.motivoEscolha === opcao ? 'bg-[#FFF9DB] border-ink text-ink font-bold' : 'bg-white border-[#DCD5CC] text-ink hover:border-ink/50'"
+                  x-text="opcao"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="font-display text-lg sm:text-xl text-ink mb-3">
+              Como você se sentiu?
+            </legend>
+            <div class="flex flex-wrap gap-3">
+              <template x-for="em in emojis" :key="em.valor">
+                <button
+                  type="button"
+                  @click="est4.sentimento = em.valor; persistir()"
+                  :aria-label="em.label"
+                  :aria-pressed="est4.sentimento === em.valor"
+                  class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center text-3xl transition"
+                  :class="est4.sentimento === em.valor ? 'bg-[#FFF9DB] border-ink scale-105 shadow-sm' : 'bg-white border-[#DCD5CC] hover:border-ink/50'"
+                  x-text="em.emoji"
+                ></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              @click="carimbarEst4()"
+              :disabled="!podeCarimbarEst4"
+              class="px-7 py-4 rounded-full font-bold text-base transition touch-target"
+              :class="podeCarimbarEst4 ? 'bg-ink hover:bg-black text-white shadow-sm' : 'bg-ink/30 text-white cursor-not-allowed'"
+            >
+              Carimbar passaporte
+            </button>
+            <span x-show="!podeCarimbarEst4" class="text-sm sm:text-base text-muted">
+              Responda às perguntas acima.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÚLTIMA PARADA: PENSE NA SUA DISCIPLINA                              -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'ultima'" x-cloak class="animate-screen pb-16">
+      <!-- Cabeçalho Vinho -->
+      <header class="bg-wine text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-white/90 hover:text-white mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/85">
+            ÚLTIMA PARADA · 2 MIN
+          </p>
+          <h1 id="heading-ultima" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Pense na sua disciplina
+          </h1>
+        </div>
+      </header>
+
+      <form @submit.prevent="enviarPassaporte()" novalidate class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        <!-- Avaliação das 4 estações -->
+        <fieldset class="space-y-3">
+          <legend class="font-display text-xl sm:text-2xl text-ink mb-2">
+            Para você, cada estação foi...
+          </legend>
+
+          <template x-for="est in estacoesMeta" :key="est.id">
+            <div class="bg-white rounded-2xl border-2 border-[#E5DFD7] px-4 sm:px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <span
+                  :style="`background-color: ${est.corBg}; color: ${est.corTexto};`"
+                  class="w-10 h-10 rounded-full flex items-center justify-center font-display text-lg shrink-0"
+                  x-text="est.numero"
+                ></span>
+                <span class="font-bold text-base sm:text-lg text-ink" x-text="est.titulo"></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 shrink-0" role="group" :aria-label="`Avaliação da estação ${est.titulo}`">
+                <template x-for="op in [
+                  { val: 'facil', label: 'Mais fácil' },
+                  { val: 'neutro', label: 'Neutro' },
+                  { val: 'dificil', label: 'Mais difícil' }
+                ]" :key="op.val">
+                  <button
+                    type="button"
+                    @click="ultima.avaliacoes[est.id] = op.val; persistir()"
+                    :aria-pressed="ultima.avaliacoes[est.id] === op.val"
+                    class="px-3 sm:px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition touch-target"
+                    :class="ultima.avaliacoes[est.id] === op.val ? 'bg-wine border-wine text-white' : 'bg-white border-[#DCD5CC] text-ink hover:border-wine'"
+                    x-text="op.label"
+                  ></button>
+                </template>
+              </div>
+            </div>
+          </template>
+        </fieldset>
+
+        <!-- Pequena mudança de caminho -->
+        <div>
+          <label for="ultima-mudanca" class="block font-display text-xl sm:text-2xl text-ink">
+            Que pequena mudança de caminho você testaria nesta temporada? <span class="text-est3">*</span>
+          </label>
+          <p class="text-sm sm:text-base text-muted mt-1 mb-3">
+            Pense num conteúdo difícil para seus alunos. Sem reduzir a exigência.
+          </p>
+          <textarea
+            id="ultima-mudanca"
+            rows="4"
+            required
+            x-model="ultima.mudancaCaminho"
+            @input="persistir()"
+            placeholder="Ex.: oferecer o estudo de caso também em áudio; aceitar um esquema visual junto com a resposta escrita..."
+            class="w-full bg-white border-2 border-[#DCD5CC] rounded-2xl p-4 text-ink focus:border-wine"
+          ></textarea>
+        </div>
+
+        <!-- Identificação Obrigatória + Escola e Curso Normalizados (SGBD) -->
+        <div class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-5 sm:p-6 space-y-5">
+          <h2 class="font-display text-xl text-ink">Identificação docente</h2>
+
+          <!-- Nome Obrigatório -->
+          <div>
+            <label for="ultima-nome" class="block text-base font-bold text-ink mb-2">
+              Nome completo <span class="text-est3">*</span>
+            </label>
+            <input
+              id="ultima-nome"
+              type="text"
+              required
+              autocomplete="name"
+              x-model="ultima.nome"
+              @input="persistir()"
+              placeholder="Digite seu nome completo"
+              class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
+            />
+          </div>
+
+          <!-- Selects Dependentes: Escola -> Curso (sem texto livre!) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="ultima-escola" class="block text-base font-bold text-ink mb-2">
+                Escola <span class="text-est3">*</span>
+              </label>
+              <select
+                id="ultima-escola"
+                required
+                x-model="ultima.escolaId"
+                @change="aoTrocarEscola()"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
+              >
+                <option value="">Selecione a escola...</option>
+                <template x-for="esc in escolas" :key="esc.id">
+                  <option :value="esc.id" x-text="esc.nome"></option>
+                </template>
+              </select>
+            </div>
+
+            <div>
+              <label for="ultima-curso" class="block text-base font-bold text-ink mb-2">
+                Curso <span class="text-est3">*</span>
+              </label>
+              <select
+                id="ultima-curso"
+                required
+                :disabled="!ultima.escolaId"
+                x-model="ultima.cursoId"
+                @change="persistir()"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine disabled:bg-gray-100 disabled:text-muted touch-target"
+              >
+                <option value="" x-text="ultima.escolaId ? 'Selecione o curso...' : 'Selecione primeiro a escola'"></option>
+                <template x-for="curso in cursosDaEscolaSelecionada" :key="curso.id">
+                  <option :value="curso.id" x-text="curso.nome"></option>
+                </template>
+              </select>
+            </div>
+          </div>
+
+          <!-- Apoio PcD opcional (conforme PDF de arquitetura) -->
+          <div class="pt-3 border-t border-[#EFEAE4] space-y-3">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                x-model="ultima.precisaApoioPcD"
+                @change="persistir()"
+                class="w-6 h-6 mt-0.5 accent-wine rounded shrink-0"
+              />
+              <span class="text-base text-ink">
+                <strong>Apoio de acessibilidade (opcional):</strong> sou docente PcD ou preciso de algum recurso específico de apoio na formação.
+              </span>
+            </label>
+
+            <div x-show="ultima.precisaApoioPcD" x-cloak class="pl-9">
+              <label for="ultima-pcd-detalhes" class="block text-sm font-bold text-muted mb-1.5">
+                Qual recurso de apoio ajuda você?
+              </label>
+              <input
+                id="ultima-pcd-detalhes"
+                type="text"
+                x-model="ultima.detalhesApoioPcD"
+                @input="persistir()"
+                placeholder="Ex.: intérprete de Libras, material ampliado, legenda ao vivo..."
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
+              />
+            </div>
+          </div>
+
+          <!-- Aceite LGPD (conforme PDF de arquitetura) -->
+          <div class="pt-3 border-t border-[#EFEAE4]">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                x-model="ultima.aceiteLgpd"
+                @change="persistir()"
+                class="w-6 h-6 mt-0.5 accent-wine rounded shrink-0"
+              />
+              <span class="text-sm sm:text-base text-ink">
+                Concordo com o registro dos meus dados para a pré-formação docente e exibição da minha sugestão no mural do grupo, conforme a <strong>LGPD</strong>. <span class="text-est3">*</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Mensagem de erro de validação -->
+        <div
+          x-show="ultima.erroValidacao"
+          x-cloak
+          role="alert"
+          class="bg-[#FCEEEE] border-2 border-est3 text-est3 rounded-2xl p-4 font-bold text-base"
+          x-text="ultima.erroValidacao"
+        ></div>
+
+        <!-- Botão Enviar -->
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            type="submit"
+            :disabled="ultima.enviando"
+            class="px-8 py-4 rounded-full font-bold text-base sm:text-lg transition touch-target"
+            :class="podeEnviarUltimaParada ? 'bg-wine hover:bg-[#52152D] text-white shadow-md' : 'bg-wine/50 text-white'"
+          >
+            <span x-text="ultima.enviando ? 'Enviando...' : 'Enviar e fechar o passaporte'"></span>
+          </button>
+          <span x-show="!podeEnviarUltimaParada" class="text-sm text-muted">
+            Preencha todos os campos obrigatórios (*).
+          </span>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- COMPROVANTE / PROTOCOLO (IMPRIMÍVEL / SALVAR EM PDF)                -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'comprovante'" x-cloak class="animate-screen max-w-3xl mx-auto px-4 sm:px-6 py-10 pb-16">
+      <div class="print-receipt bg-white rounded-3xl border-2 border-[#E5DFD7] p-6 sm:p-9 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EFEAE4] pb-5">
+          <div>
+            <p class="text-xs font-bold tracking-[0.14em] uppercase text-wine">COMPROVANTE DE PRÉ-FORMAÇÃO</p>
+            <h1 id="heading-comprovante" tabindex="-1" class="font-display text-3xl text-ink mt-1 outline-none">
+              Passaporte concluído!
+            </h1>
+          </div>
+          <div class="bg-[#F7ECF0] border border-wine/25 rounded-2xl px-4 py-3 text-left sm:text-right">
+            <p class="text-xs font-bold uppercase text-wine">Protocolo</p>
+            <p class="font-display text-xl text-ink" x-text="comprovante?.protocolo"></p>
+          </div>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
+          <div>
+            <dt class="text-xs font-bold uppercase text-muted">Docente</dt>
+            <dd class="font-bold text-ink mt-0.5" x-text="comprovante?.nome"></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-muted">Data de envio</dt>
+            <dd class="font-bold text-ink mt-0.5" x-text="formatarDataCurta(comprovante?.criado_em)"></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-muted">Escola</dt>
+            <dd class="font-semibold text-ink mt-0.5" x-text="comprovante?.escola_nome"></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase text-muted">Curso</dt>
+            <dd class="font-semibold text-ink mt-0.5" x-text="comprovante?.curso_nome"></dd>
+          </div>
+        </dl>
+
+        <div class="bg-page rounded-2xl p-5 border border-[#E5DFD7]">
+          <p class="text-xs font-bold uppercase text-muted mb-1">Pequena mudança escolhida para esta temporada</p>
+          <p class="text-base text-ink italic" x-text="`“${comprovante?.mudanca_caminho || ''}”`"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <template x-for="est in estacoesMeta" :key="est.id">
+            <div class="rounded-xl p-3 border border-[#E5DFD7] text-center">
+              <p class="text-xs font-bold text-muted" x-text="`Estação ${est.numero}`"></p>
+              <p class="text-sm font-extrabold mt-1" :style="`color: ${est.corBg === '#FFCB05' ? '#9A7700' : est.corBg}`" x-text="labelAvaliacao(comprovante?.avaliacao_estacoes?.[est.id])"></p>
+            </div>
+          </template>
+        </div>
+
+        <div class="no-print pt-4 flex flex-wrap gap-3">
+          <button type="button" @click="imprimirComprovante()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-wine hover:bg-[#52152D] text-white font-bold touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" />
+            </svg>
+            Salvar PDF / Imprimir
+          </button>
+
+          <button type="button" @click="irPara('mural')" class="px-6 py-3.5 rounded-full bg-ink hover:bg-black text-white font-bold touch-target">
+            Ver Mural do grupo
+          </button>
+
+          <button type="button" @click="irPara('home')" class="px-6 py-3.5 rounded-full border-2 border-[#DCD5CC] bg-white font-bold text-ink touch-target">
+            Voltar ao passaporte
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MURAL DO GRUPO                                                      -->
+    <!-- =================================================================== -->
+    <section x-show="view === 'mural'" x-cloak class="animate-screen pb-16">
+      <header class="bg-ink text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <button type="button" @click="irPara('home')" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-white/90 hover:text-white mb-4 touch-target">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Passaporte
+          </button>
+          <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/75">
+            PRÉ-FORMAÇÃO · VISÃO COLETIVA
+          </p>
+          <h1 id="heading-mural" tabindex="-1" class="font-display text-3xl sm:text-5xl mt-1 outline-none">
+            Mural do grupo
+          </h1>
+        </div>
+      </header>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        <!-- Filtro por Escola + Total -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl text-ink">Como o grupo sentiu cada estação</h2>
+            <p class="text-base text-muted" x-text="`${muralFiltrado.length} participação(ões) exibida(s)`"></p>
+          </div>
+          <div class="w-full sm:w-80">
+            <label for="mural-filtro-escola" class="block text-sm font-bold text-ink mb-1.5">Filtrar por escola</label>
+            <select
+              id="mural-filtro-escola"
+              x-model="muralFiltroEscolaId"
+              class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-2.5 text-ink touch-target"
+            >
+              <option value="">Todas as escolas</option>
+              <template x-for="esc in escolas" :key="esc.id">
+                <option :value="esc.id" x-text="esc.nome"></option>
+              </template>
+            </select>
+          </div>
+        </div>
+
+        <!-- Painel estatístico das 4 estações -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <template x-for="est in estacoesMeta" :key="est.id">
+            <div class="bg-white rounded-2xl border-2 border-[#E5DFD7] p-5 space-y-3" x-data="{ get stat() { return estatisticaEstacao(est.id); } }">
+              <div class="flex items-center gap-3">
+                <span :style="`background-color: ${est.corBg}; color: ${est.corTexto};`" class="w-9 h-9 rounded-full flex items-center justify-center font-display text-base shrink-0" x-text="est.numero"></span>
+                <h3 class="font-bold text-base sm:text-lg text-ink" x-text="est.titulo"></h3>
+              </div>
+
+              <!-- Barra empilhada -->
+              <div class="h-4 w-full rounded-full overflow-hidden flex bg-gray-100" aria-hidden="true">
+                <div class="bg-est2 transition-all" :style="`width: ${stat.facil}%`"></div>
+                <div class="bg-amber-400 transition-all" :style="`width: ${stat.neutro}%`"></div>
+                <div class="bg-est3 transition-all" :style="`width: ${stat.dificil}%`"></div>
+              </div>
+
+              <div class="flex flex-wrap justify-between gap-2 text-xs sm:text-sm font-semibold">
+                <span class="text-est2" x-text="`Mais fácil: ${stat.facil}%`"></span>
+                <span class="text-amber-700" x-text="`Neutro: ${stat.neutro}%`"></span>
+                <span class="text-est3" x-text="`Mais difícil: ${stat.dificil}%`"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Grade de mudanças propostas pelos docentes -->
+        <div>
+          <h2 class="font-display text-2xl text-ink mb-4">Pequenas mudanças para esta temporada</h2>
+
+          <div x-show="muralFiltrado.length === 0" class="bg-white rounded-2xl border-2 border-[#E5DFD7] p-8 text-center text-muted">
+            Ainda não há envios registrados para esta escola.
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <template x-for="item in muralFiltrado" :key="item.protocolo">
+              <article class="bg-white rounded-2xl border-2 p-5 sm:p-6 flex flex-col justify-between gap-4" :class="item.proprio ? 'border-wine shadow-sm' : 'border-[#E5DFD7]'">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#F7ECF0] text-wine" x-text="item.curso_nome"></span>
+                    <span x-show="item.proprio" class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-wine text-white">Seu envio</span>
+                  </div>
+                  <p class="text-base sm:text-[1.05rem] text-ink leading-relaxed" x-text="`“${item.mudanca_caminho}”`"></p>
+                </div>
+
+                <div class="pt-3 border-t border-[#EFEAE4] flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                  <div>
+                    <strong class="text-ink" x-text="item.nome"></strong>
+                    <span class="block text-xs" x-text="item.escola_nome"></span>
+                  </div>
+                  <span class="text-xs font-semibold" x-text="formatarDataCurta(item.criado_em)"></span>
+                </div>
+              </article>
+            </template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Widget Oficial VLibras (Acessibilidade em Língua Brasileira de Sinais - LBI) -->
+  <div vw class="enabled no-print">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    if (window.VLibras) {
+      new window.VLibras.Widget('https://vlibras.gov.br/app');
+    }
+  </script>
+</body>
+</html>
