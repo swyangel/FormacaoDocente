@@ -1450,66 +1450,191 @@
           ></textarea>
         </div>
 
-        <!-- Identificação Obrigatória + Escola e Curso Normalizados (SGBD) -->
-        <div class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-5 sm:p-6 space-y-5">
+        <!-- Identificação Obrigatória + Unidade + Múltiplos Cursos Normalizados (SGBD N:N) -->
+        <div class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-5 sm:p-6 space-y-6">
           <h2 class="font-display text-xl text-ink">Identificação docente</h2>
 
-          <!-- Nome Obrigatório -->
-          <div>
-            <label for="ultima-nome" class="block text-base font-bold text-ink mb-2">
-              Nome completo <span class="text-est3">*</span>
-            </label>
-            <input
-              id="ultima-nome"
-              type="text"
-              required
-              autocomplete="name"
-              x-model="ultima.nome"
-              @input="persistir()"
-              placeholder="Digite seu nome completo"
-              class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
-            />
-          </div>
-
-          <!-- Selects Dependentes: Escola -> Curso (sem texto livre!) -->
+          <!-- Nome + Unidade -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="ultima-escola" class="block text-base font-bold text-ink mb-2">
-                Escola <span class="text-est3">*</span>
+              <label for="ultima-nome" class="block text-base font-bold text-ink mb-2">
+                Nome completo <span class="text-est3">*</span>
               </label>
-              <select
-                id="ultima-escola"
+              <input
+                id="ultima-nome"
+                type="text"
                 required
-                x-model="ultima.escolaId"
-                @change="aoTrocarEscola()"
+                autocomplete="name"
+                x-model="ultima.nome"
+                @input="persistir()"
+                placeholder="Digite seu nome completo"
                 class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
-              >
-                <option value="">Selecione a escola...</option>
-                <template x-for="esc in escolas" :key="esc.id">
-                  <option :value="esc.id" x-text="esc.nome"></option>
-                </template>
-              </select>
+              />
             </div>
 
             <div>
-              <label for="ultima-curso" class="block text-base font-bold text-ink mb-2">
-                Curso <span class="text-est3">*</span>
+              <label for="ultima-unidade" class="block text-base font-bold text-ink mb-2">
+                Unidade <span class="text-est3">*</span>
               </label>
               <select
-                id="ultima-curso"
+                id="ultima-unidade"
                 required
-                :disabled="!ultima.escolaId"
-                x-model="ultima.cursoId"
+                x-model="ultima.unidadeId"
                 @change="persistir()"
-                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine disabled:bg-gray-100 disabled:text-muted touch-target"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
               >
-                <option value="" x-text="ultima.escolaId ? 'Selecione o curso...' : 'Selecione primeiro a escola'"></option>
-                <template x-for="curso in cursosDaEscolaSelecionada" :key="curso.id">
-                  <option :value="curso.id" x-text="curso.nome"></option>
+                <option value="">Selecione a unidade...</option>
+                <template x-for="uni in unidades" :key="uni.id">
+                  <option :value="uni.id" x-text="uni.nome"></option>
                 </template>
               </select>
             </div>
           </div>
+
+          <!-- Seleção Múltipla de Cursos separada por Modalidade (EAD / Semipresencial) -->
+          <fieldset class="space-y-3 pt-2 border-t border-[#EFEAE4]">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <legend class="text-base font-bold text-ink">
+                Cursos em que você atua <span class="text-est3">*</span>
+                <span class="block sm:inline text-sm font-normal text-muted sm:ml-1">(você pode marcar mais de um)</span>
+              </legend>
+              <span class="text-sm font-extrabold text-wine" aria-live="polite" x-text="`${ultima.cursoIds.length} selecionado(s)`"></span>
+            </div>
+
+            <!-- Chips dos cursos já selecionados -->
+            <div x-show="cursosSelecionadosDetalhes.length > 0" x-cloak class="bg-[#F7ECF0] border border-wine/20 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-wine">Cursos marcados</span>
+                <button type="button" @click="limparCursosSelecionados()" class="text-xs font-bold underline text-wine hover:text-ink py-1">
+                  Limpar todos
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <template x-for="c in cursosSelecionadosDetalhes" :key="'chip-'+c.id">
+                  <span class="inline-flex items-center gap-1.5 bg-wine text-white text-sm font-bold pl-3.5 pr-2 py-1.5 rounded-full">
+                    <span x-text="`${c.nome} · ${c.modalidade}`"></span>
+                    <button
+                      type="button"
+                      @click="removerCurso(c.id)"
+                      :aria-label="`Remover curso ${c.nome} (${c.modalidade})`"
+                      class="w-7 h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition"
+                    >
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </span>
+                </template>
+              </div>
+            </div>
+
+            <!-- Abas de Modalidade: EAD | Semipresencial -->
+            <div
+              class="grid gap-2"
+              :class="modalidades.length === 3 ? 'grid-cols-3' : 'grid-cols-2'"
+              role="tablist"
+              aria-label="Modalidade dos cursos"
+            >
+              <template x-for="mod in modalidades" :key="mod">
+                <button
+                  type="button"
+                  role="tab"
+                  :aria-selected="ultima.modalidadeAba === mod"
+                  @click="ultima.modalidadeAba = mod"
+                  class="px-4 py-3 rounded-xl border-2 font-bold text-sm sm:text-base transition touch-target flex flex-wrap items-center justify-center gap-2"
+                  :class="ultima.modalidadeAba === mod ? 'bg-wine border-wine text-white shadow-sm' : 'bg-page border-[#DCD5CC] text-ink hover:border-wine'"
+                >
+                  <span x-text="mod"></span>
+                  <span
+                    x-show="contarSelecionadosNaModalidade(mod) > 0"
+                    class="text-xs font-extrabold px-2 py-0.5 rounded-full"
+                    :class="ultima.modalidadeAba === mod ? 'bg-white text-wine' : 'bg-wine text-white'"
+                    x-text="contarSelecionadosNaModalidade(mod)"
+                  ></span>
+                </button>
+              </template>
+            </div>
+
+            <!-- Filtros para achar rápido qualquer curso (busca + escola) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-7 relative">
+                <label for="busca-curso" class="sr-only">Buscar curso na lista</label>
+                <svg class="w-5 h-5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <input
+                  id="busca-curso"
+                  type="search"
+                  x-model="ultima.buscaCurso"
+                  :placeholder="`Buscar curso ${ultima.modalidadeAba}...`"
+                  class="w-full bg-page border-2 border-[#DCD5CC] rounded-xl pl-11 pr-4 py-3 text-ink focus:border-wine touch-target"
+                />
+              </div>
+
+              <div class="md:col-span-5">
+                <label for="filtro-escola-form" class="sr-only">Filtrar lista de cursos por escola</label>
+                <select
+                  id="filtro-escola-form"
+                  x-model="ultima.filtroEscolaForm"
+                  class="w-full bg-page border-2 border-[#DCD5CC] rounded-xl px-4 py-3 text-ink focus:border-wine touch-target"
+                >
+                  <option value="">Todas as escolas (8)</option>
+                  <template x-for="esc in escolas" :key="'f-'+esc.id">
+                    <option :value="esc.id" x-text="esc.nome"></option>
+                  </template>
+                </select>
+              </div>
+            </div>
+
+            <!-- Lista agrupada por Escola com checkboxes grandes -->
+            <div class="border-2 border-[#DCD5CC] rounded-2xl bg-page max-h-80 overflow-y-auto divide-y divide-[#E5DFD7]">
+              <div x-show="escolasFiltradasForm.length === 0" class="p-6 text-center text-sm text-muted">
+                Nenhum curso encontrado em <strong x-text="ultima.modalidadeAba"></strong> com esse filtro.
+              </div>
+
+              <template x-for="esc in escolasFiltradasForm" :key="'grp-'+ultima.modalidadeAba+'-'+esc.id">
+                <div class="p-3 sm:p-4 space-y-2">
+                  <div class="flex items-center justify-between gap-2 px-1">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-wine" x-text="esc.nome"></h3>
+                    <span
+                      x-show="contarSelecionadosNaEscola(esc.id) > 0"
+                      class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-wine text-white"
+                      x-text="`${contarSelecionadosNaEscola(esc.id)} marcado(s)`"
+                    ></span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <template x-for="curso in esc.cursos" :key="curso.id">
+                      <label
+                        class="flex items-center gap-3 px-3.5 py-3 rounded-xl border-2 cursor-pointer transition touch-target"
+                        :class="cursoSelecionado(curso.id) ? 'bg-[#F7ECF0] border-wine text-ink' : 'bg-white border-[#E5DFD7] hover:border-wine/50 text-ink'"
+                      >
+                        <input
+                          type="checkbox"
+                          :checked="cursoSelecionado(curso.id)"
+                          @change="alternarCurso(curso.id)"
+                          class="w-6 h-6 accent-wine rounded shrink-0"
+                        />
+                        <span class="min-w-0 leading-tight">
+                          <span class="block font-semibold text-sm sm:text-base" x-text="curso.nome"></span>
+                          <span class="flex flex-wrap items-center gap-1.5 text-xs text-muted mt-0.5">
+                            <span x-text="curso.grau"></span>
+                            <span x-show="!curso.ativo" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Em extinção</span>
+                          </span>
+                        </span>
+                      </label>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Toggle para exibir cursos em extinção caso ainda dê aula em turma remanescente -->
+            <label class="inline-flex items-center gap-2.5 text-sm text-muted cursor-pointer pt-1">
+              <input type="checkbox" x-model="ultima.mostrarExtincao" class="w-5 h-5 accent-wine rounded" />
+              <span>Mostrar também cursos em extinção (turmas em andamento)</span>
+            </label>
+          </fieldset>
 
           <!-- Apoio PcD opcional (conforme PDF de arquitetura) -->
           <div class="pt-3 border-t border-[#EFEAE4] space-y-3">
@@ -1610,13 +1735,17 @@
             <dt class="text-xs font-bold uppercase text-muted">Data de envio</dt>
             <dd class="font-bold text-ink mt-0.5" x-text="formatarDataCurta(comprovante?.criado_em)"></dd>
           </div>
-          <div>
-            <dt class="text-xs font-bold uppercase text-muted">Escola</dt>
-            <dd class="font-semibold text-ink mt-0.5" x-text="comprovante?.escola_nome"></dd>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-bold uppercase text-muted">Unidade</dt>
+            <dd class="font-semibold text-ink mt-0.5" x-text="comprovante?.unidade_nome"></dd>
           </div>
-          <div>
-            <dt class="text-xs font-bold uppercase text-muted">Curso</dt>
-            <dd class="font-semibold text-ink mt-0.5" x-text="comprovante?.curso_nome"></dd>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-bold uppercase text-muted mb-1.5">Curso(s) de atuação</dt>
+            <dd class="flex flex-wrap gap-2">
+              <template x-for="c in (comprovante?.cursos || [])" :key="c.id">
+                <span class="inline-block text-sm font-bold px-3 py-1 rounded-full bg-[#F7ECF0] text-wine border border-wine/20" x-text="c.modalidade ? `${c.nome} (${c.modalidade})` : c.nome"></span>
+              </template>
+            </dd>
           </div>
         </dl>
 
@@ -1675,24 +1804,39 @@
       </header>
 
       <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-        <!-- Filtro por Escola + Total -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <!-- Filtros por Unidade e Escola + Total -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <h2 class="font-display text-2xl text-ink">Como o grupo sentiu cada estação</h2>
             <p class="text-base text-muted" x-text="`${muralFiltrado.length} participação(ões) exibida(s)`"></p>
           </div>
-          <div class="w-full sm:w-80">
-            <label for="mural-filtro-escola" class="block text-sm font-bold text-ink mb-1.5">Filtrar por escola</label>
-            <select
-              id="mural-filtro-escola"
-              x-model="muralFiltroEscolaId"
-              class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-2.5 text-ink touch-target"
-            >
-              <option value="">Todas as escolas</option>
-              <template x-for="esc in escolas" :key="esc.id">
-                <option :value="esc.id" x-text="esc.nome"></option>
-              </template>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[480px]">
+            <div>
+              <label for="mural-filtro-unidade" class="block text-sm font-bold text-ink mb-1.5">Filtrar por unidade</label>
+              <select
+                id="mural-filtro-unidade"
+                x-model="muralFiltroUnidadeId"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-2.5 text-ink touch-target"
+              >
+                <option value="">Todas as unidades</option>
+                <template x-for="uni in unidades" :key="'mu-'+uni.id">
+                  <option :value="uni.id" x-text="uni.nome"></option>
+                </template>
+              </select>
+            </div>
+            <div>
+              <label for="mural-filtro-escola" class="block text-sm font-bold text-ink mb-1.5">Filtrar por escola</label>
+              <select
+                id="mural-filtro-escola"
+                x-model="muralFiltroEscolaId"
+                class="w-full bg-white border-2 border-[#DCD5CC] rounded-xl px-4 py-2.5 text-ink touch-target"
+              >
+                <option value="">Todas as escolas</option>
+                <template x-for="esc in escolas" :key="'me-'+esc.id">
+                  <option :value="esc.id" x-text="esc.nome"></option>
+                </template>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -1726,7 +1870,7 @@
           <h2 class="font-display text-2xl text-ink mb-4">Pequenas mudanças para esta temporada</h2>
 
           <div x-show="muralFiltrado.length === 0" class="bg-white rounded-2xl border-2 border-[#E5DFD7] p-8 text-center text-muted">
-            Ainda não há envios registrados para esta escola.
+            Ainda não há envios registrados para esse filtro.
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1734,8 +1878,12 @@
               <article class="bg-white rounded-2xl border-2 p-5 sm:p-6 flex flex-col justify-between gap-4" :class="item.proprio ? 'border-wine shadow-sm' : 'border-[#E5DFD7]'">
                 <div class="space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#F7ECF0] text-wine" x-text="item.curso_nome"></span>
-                    <span x-show="item.proprio" class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-wine text-white">Seu envio</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <template x-for="c in (item.cursos || [])" :key="c.id">
+                        <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#F7ECF0] text-wine" x-text="c.modalidade ? `${c.nome} · ${c.modalidade}` : c.nome"></span>
+                      </template>
+                    </div>
+                    <span x-show="item.proprio" class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-wine text-white shrink-0">Seu envio</span>
                   </div>
                   <p class="text-base sm:text-[1.05rem] text-ink leading-relaxed" x-text="`“${item.mudanca_caminho}”`"></p>
                 </div>
@@ -1743,7 +1891,7 @@
                 <div class="pt-3 border-t border-[#EFEAE4] flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
                   <div>
                     <strong class="text-ink" x-text="item.nome"></strong>
-                    <span class="block text-xs" x-text="item.escola_nome"></span>
+                    <span class="block text-xs font-semibold" x-text="item.unidade_nome"></span>
                   </div>
                   <span class="text-xs font-semibold" x-text="formatarDataCurta(item.criado_em)"></span>
                 </div>

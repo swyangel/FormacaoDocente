@@ -7,9 +7,9 @@
 window.AppServices = window.AppServices || {};
 
 (function () {
-  const KEY_PROGRESSO = 'fd_passaporte_progresso_v1';
-  const KEY_MURAL = 'fd_mural_envios_v1';
-  const KEY_ULTIMO_COMPROVANTE = 'fd_ultimo_comprovante_v1';
+  const KEY_PROGRESSO = 'fd_passaporte_progresso_v3';
+  const KEY_MURAL = 'fd_mural_envios_v3';
+  const KEY_ULTIMO_COMPROVANTE = 'fd_ultimo_comprovante_v3';
 
   function gerarProtocolo() {
     const ano = new Date().getFullYear();
@@ -51,7 +51,7 @@ window.AppServices = window.AppServices || {};
     },
 
     /**
-     * Monta e persiste o payload final normalizado (pronto para API REST + PostgreSQL).
+     * Monta e persiste o payload final normalizado (pronto para API REST + PostgreSQL N:N).
      */
     async salvarEnvioFinal(payload) {
       const registro = {
@@ -60,7 +60,7 @@ window.AppServices = window.AppServices || {};
         ...payload
       };
 
-      // FUTURO BACK-END (Node.js + Express/Fastify):
+      // FUTURO BACK-END (Node.js + Express/Fastify + PostgreSQL):
       // const resp = await fetch('/api/passaporte', {
       //   method: 'POST',
       //   headers: { 'Content-Type': 'application/json' },
@@ -71,15 +71,16 @@ window.AppServices = window.AppServices || {};
       try {
         localStorage.setItem(KEY_ULTIMO_COMPROVANTE, JSON.stringify(registro));
 
-        // Também adiciona ao mural local do grupo
+        // Adiciona também ao mural local do grupo
         const muralAtual = this.listarMuralLocal();
         muralAtual.unshift({
           protocolo: registro.protocolo,
           nome: registro.nome,
-          escola_id: registro.escola_id,
-          escola_nome: registro.escola_nome,
-          curso_id: registro.curso_id,
-          curso_nome: registro.curso_nome,
+          unidade_id: registro.unidade_id,
+          unidade_nome: registro.unidade_nome,
+          escola_ids: registro.escola_ids,
+          curso_ids: registro.curso_ids,
+          cursos: registro.cursos,
           mudanca_caminho: registro.mudanca_caminho,
           avaliacao_estacoes: registro.avaliacao_estacoes,
           criado_em: registro.criado_em,

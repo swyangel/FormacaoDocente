@@ -9,7 +9,9 @@ function formacaoApp() {
     liveAnnouncement: '',
 
     // Referências de dados estáticos
+    unidades: window.AppData.UNIDADES,
     escolas: window.AppData.ESCOLAS,
+    modalidades: window.AppData.MODALIDADES,
     estacoesMeta: window.AppData.ESTACOES_META,
     emojis: window.AppData.EMOJIS_SENTIMENTO,
     zorpExemplosSim: window.AppData.ZORP_EXEMPLOS_SIM,
@@ -128,8 +130,12 @@ function formacaoApp() {
       },
       mudancaCaminho: '',
       nome: '',
-      escolaId: '',
-      cursoId: '',
+      unidadeId: '',
+      modalidadeAba: window.AppData.MODALIDADES[0] || 'EAD',
+      cursoIds: [],
+      buscaCurso: '',
+      filtroEscolaForm: '',
+      mostrarExtincao: false,
       precisaApoioPcD: false,
       detalhesApoioPcD: '',
       aceiteLgpd: false,
@@ -140,6 +146,7 @@ function formacaoApp() {
     // Comprovante e Mural
     comprovante: null,
     muralItens: [],
+    muralFiltroUnidadeId: '',
     muralFiltroEscolaId: '',
 
     // =====================================================================
@@ -243,8 +250,8 @@ function formacaoApp() {
           avaliacoes: this.ultima.avaliacoes,
           mudancaCaminho: this.ultima.mudancaCaminho,
           nome: this.ultima.nome,
-          escolaId: this.ultima.escolaId,
-          cursoId: this.ultima.cursoId,
+          unidadeId: this.ultima.unidadeId,
+          cursoIds: this.ultima.cursoIds,
           precisaApoioPcD: this.ultima.precisaApoioPcD,
           detalhesApoioPcD: this.ultima.detalhesApoioPcD,
           aceiteLgpd: this.ultima.aceiteLgpd
@@ -903,18 +910,78 @@ function formacaoApp() {
     },
 
     // =====================================================================
-    // LÓGICA ÚLTIMA PARADA: PENSE NA SUA DISCIPLINA (SGBD NORMALIZADO)
+    // LÓGICA ÚLTIMA PARADA: UNIDADE + MÚLTIPLOS CURSOS (SGBD NORMALIZADO N:N)
     // =====================================================================
-    get cursosDaEscolaSelecionada() {
-      if (!this.ultima.escolaId) return [];
-      const escola = this.escolas.find((e) => String(e.id) === String(this.ultima.escolaId));
-      return escola ? escola.cursos : [];
+    normalizarTexto(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
     },
 
-    aoTrocarEscola() {
-      // Limpa curso sempre que trocar a escola para manter integridade relacional (FK)
-      this.ultima.cursoId = '';
+    cursoSelecionado(cursoId) {
+      return this.ultima.cursoIds.includes(Number(cursoId));
+    },
+
+    alternarCurso(cursoId) {
+      const id = Number(cursoId);
+      if (this.ultima.cursoIds.includes(id)) {
+        this.ultima.cursoIds = this.ultima.cursoIds.filter((c) => c !== id);
+      } else {
+        this.ultima.cursoIds = [...this.ultima.cursoIds, id];
+      }
       this.persistir();
+    },
+
+    removerCurso(cursoId) {
+      const id = Number(cursoId);
+      this.ultima.cursoIds = this.ultima.cursoIds.filter((c) => c !== id);
+      this.persistir();
+    },
+
+    limparCursosSelecionados() {
+      this.ultima.cursoIds = [];
+      this.persistir();
+    },
+
+    get cursosSelecionadosDetalhes() {
+      const mapa = window.AppData.CURSOS_MAP || {};
+      return this.ultima.cursoIds
+        .map((id) => mapa[id])
+        .filter(Boolean);
+    },
+
+    contarSelecionadosNaModalidade(mod) {
+      const lista = window.AppData.CURSOS_POR_MODALIDADE[mod] || [];
+      return lista.filter((c) => this.ultima.cursoIds.includes(c.id)).length;
+    },
+
+    contarSelecionadosNaEscola(escolaId) {
+      const lista = window.AppData.CURSOS_POR_MODALIDADE[this.ultima.modalidadeAba] || [];
+      return lista.filter((c) => c.escola_id === escolaId && this.ultima.cursoIds.includes(c.id)).length;
+    },
+
+    get escolasFiltradasForm() {
+      const termo = this.normalizarTexto(this.ultima.buscaCurso);
+      const escolaFiltro = this.ultima.filtroEscolaForm;
+      const incluirExtincao = this.ultima.mostrarExtincao || termo.length > 0;
+      const cursosDaModalidade = window.AppData.CURSOS_POR_MODALIDADE[this.ultima.modalidadeAba] || [];
+
+      return this.escolas
+        .filter((esc) => !escolaFiltro || String(esc.id) === String(escolaFiltro))
+        .map((esc) => {
+          const cursosFiltrados = cursosDaModalidade.filter((c) => {
+            if (c.escola_id !== esc.id) return false;
+            const jaMarcado = this.ultima.cursoIds.includes(c.id);
+            if (!c.ativo && !incluirExtincao && !jaMarcado) return false;
+            if (!termo) return true;
+            const alvo = this.normalizarTexto(`${c.nome} ${c.grau} ${esc.nome}`);
+            return alvo.includes(termo);
+          });
+          return { ...esc, cursos: cursosFiltrados };
+        })
+        .filter((esc) => esc.cursos.length > 0);
     },
 
     get podeEnviarUltimaParada() {
@@ -924,8 +991,8 @@ function formacaoApp() {
         avaliacoesOk &&
         this.ultima.mudancaCaminho.trim().length >= 5 &&
         this.ultima.nome.trim().length >= 2 &&
-        this.ultima.escolaId !== '' &&
-        this.ultima.cursoId !== '' &&
+        this.ultima.unidadeId !== '' &&
+        this.ultima.cursoIds.length > 0 &&
         this.ultima.aceiteLgpd
       );
     },
@@ -949,13 +1016,13 @@ function formacaoApp() {
         this.anunciar(this.ultima.erroValidacao);
         return;
       }
-      if (!this.ultima.escolaId) {
-        this.ultima.erroValidacao = 'Selecione a sua Escola.';
+      if (!this.ultima.unidadeId) {
+        this.ultima.erroValidacao = 'Selecione a sua Unidade.';
         this.anunciar(this.ultima.erroValidacao);
         return;
       }
-      if (!this.ultima.cursoId) {
-        this.ultima.erroValidacao = 'Selecione o seu Curso dentro da Escola escolhida.';
+      if (this.ultima.cursoIds.length === 0) {
+        this.ultima.erroValidacao = 'Marque pelo menos um Curso em que você atua.';
         this.anunciar(this.ultima.erroValidacao);
         return;
       }
@@ -965,18 +1032,28 @@ function formacaoApp() {
         return;
       }
 
-      const escolaObj = this.escolas.find((e) => String(e.id) === String(this.ultima.escolaId));
-      const cursoObj = escolaObj ? escolaObj.cursos.find((c) => String(c.id) === String(this.ultima.cursoId)) : null;
+      const unidadeObj = this.unidades.find((u) => String(u.id) === String(this.ultima.unidadeId));
+      const cursosSelecionados = this.cursosSelecionadosDetalhes.map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        grau: c.grau,
+        modalidade: c.modalidade,
+        escola_id: c.escola_id,
+        escola_nome: c.escola_nome
+      }));
+      const escolaIdsUnicos = [...new Set(cursosSelecionados.map((c) => c.escola_id))];
 
       this.ultima.enviando = true;
 
-      // Payload estruturado e normalizado para futura inserção no PostgreSQL
+      // Payload normalizado (1:N com Unidade e N:N com Cursos para PostgreSQL)
       const payload = {
         nome: this.ultima.nome.trim(),
-        escola_id: Number(this.ultima.escolaId),
-        escola_nome: escolaObj ? escolaObj.nome : '',
-        curso_id: Number(this.ultima.cursoId),
-        curso_nome: cursoObj ? cursoObj.nome : '',
+        unidade_id: Number(this.ultima.unidadeId),
+        unidade_nome: unidadeObj ? unidadeObj.nome : '',
+        cod_ies: unidadeObj ? unidadeObj.cod_ies : null,
+        escola_ids: escolaIdsUnicos,
+        curso_ids: cursosSelecionados.map((c) => c.id),
+        cursos: cursosSelecionados,
         pcd: this.ultima.precisaApoioPcD,
         pcd_detalhes: this.ultima.precisaApoioPcD ? this.ultima.detalhesApoioPcD.trim() : '',
         aceite_lgpd: true,
@@ -1035,8 +1112,17 @@ function formacaoApp() {
     },
 
     get muralFiltrado() {
-      if (!this.muralFiltroEscolaId) return this.muralItens;
-      return this.muralItens.filter((item) => String(item.escola_id) === String(this.muralFiltroEscolaId));
+      return this.muralItens.filter((item) => {
+        if (this.muralFiltroUnidadeId && String(item.unidade_id) !== String(this.muralFiltroUnidadeId)) {
+          return false;
+        }
+        if (this.muralFiltroEscolaId) {
+          const eid = Number(this.muralFiltroEscolaId);
+          const escolasItem = Array.isArray(item.escola_ids) ? item.escola_ids : [];
+          if (!escolasItem.includes(eid)) return false;
+        }
+        return true;
+      });
     },
 
     estatisticaEstacao(estacaoKey) {

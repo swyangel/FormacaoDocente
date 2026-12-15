@@ -313,17 +313,22 @@ window.AppData.ESTACAO3_DEMO_ROTEIRO = [
 ];
 
 // =========================================================================
-// MURAL DO GRUPO: Exemplos iniciais realistas (atualizados com novos envios)
+// MURAL DO GRUPO: Exemplos iniciais com Unidade, Modalidade e múltiplos cursos
 // =========================================================================
 window.AppData.MURAL_MOCKS = [
   {
     protocolo: 'FD-2026-10421',
     nome: 'Profa. Mariana Silveira',
-    escola_id: 1,
-    escola_nome: 'Escola de Tecnologia e Computação',
-    curso_id: 101,
-    curso_nome: 'Análise e Desenvolvimento de Sistemas',
-    mudanca_caminho: 'Antes de mostrar a sintaxe formal de SQL no quadro, vou trazer exemplos visuais de tabelas reais para os alunos deduzirem as chaves por conta própria.',
+    unidade_id: 1,
+    unidade_nome: 'ULBRA Canoas (RS)',
+    escola_ids: [1],
+    curso_ids: [2001, 3001, 3002],
+    cursos: [
+      { id: 2001, nome: 'Análise e Desenvolvimento de Sistemas', modalidade: 'EAD', escola_id: 1, escola_nome: 'Tecnologia e Computação' },
+      { id: 3001, nome: 'Ciência da Computação', modalidade: 'Semipresencial', escola_id: 1, escola_nome: 'Tecnologia e Computação' },
+      { id: 3002, nome: 'Engenharia de Software', modalidade: 'Semipresencial', escola_id: 1, escola_nome: 'Tecnologia e Computação' }
+    ],
+    mudanca_caminho: 'Antes de mostrar a sintaxe formal de SQL, vou trazer exemplos visuais de tabelas reais para os alunos deduzirem as chaves por conta própria.',
     avaliacao_estacoes: {
       estacao1: 'facil',
       estacao2: 'facil',
@@ -335,10 +340,14 @@ window.AppData.MURAL_MOCKS = [
   {
     protocolo: 'FD-2026-10438',
     nome: 'Prof. Ricardo Alencar',
-    escola_id: 2,
-    escola_nome: 'Escola de Saúde e Bem-Estar',
-    curso_id: 205,
-    curso_nome: 'Fisioterapia',
+    unidade_id: 10,
+    unidade_nome: 'CEULP / ULBRA Palmas (TO)',
+    escola_ids: [2],
+    curso_ids: [3008, 3004],
+    cursos: [
+      { id: 3008, nome: 'Fisioterapia', modalidade: 'Semipresencial', escola_id: 2, escola_nome: 'Saúde e Bem-Estar' },
+      { id: 3004, nome: 'Educação Física (Bacharelado)', modalidade: 'Semipresencial', escola_id: 2, escola_nome: 'Saúde e Bem-Estar' }
+    ],
     mudanca_caminho: 'Vou disponibilizar os estudos de caso clínicos também em áudio curto de 2 minutos, além do PDF tradicional, mantendo o mesmo nível de exigência na análise.',
     avaliacao_estacoes: {
       estacao1: 'neutro',
@@ -351,11 +360,15 @@ window.AppData.MURAL_MOCKS = [
   {
     protocolo: 'FD-2026-10452',
     nome: 'Profa. Camila Nogueira',
-    escola_id: 3,
-    escola_nome: 'Escola de Direito, Gestão e Negócios',
-    curso_id: 303,
-    curso_nome: 'Direito',
-    mudanca_caminho: 'Em uma das atividades avaliativas de Processo Civil, vou permitir entregar um fluxograma visual comentado em áudio de 1 minuto no lugar de uma resenha longa.',
+    unidade_id: 8,
+    unidade_nome: 'ULBRA Torres (RS)',
+    escola_ids: [5, 3],
+    curso_ids: [2030, 2009],
+    cursos: [
+      { id: 2030, nome: 'Serviços Jurídicos e Notariais', modalidade: 'EAD', escola_id: 5, escola_nome: 'Direito e Ciências Jurídicas' },
+      { id: 2009, nome: 'Administração', modalidade: 'EAD', escola_id: 3, escola_nome: 'Negócios e Gestão' }
+    ],
+    mudanca_caminho: 'Em uma das atividades avaliativas, vou permitir entregar um fluxograma visual comentado em áudio de 1 minuto no lugar de uma resenha longa.',
     avaliacao_estacoes: {
       estacao1: 'dificil',
       estacao2: 'neutro',
@@ -367,10 +380,14 @@ window.AppData.MURAL_MOCKS = [
   {
     protocolo: 'FD-2026-10467',
     nome: 'Prof. Eduardo Tavares',
-    escola_id: 4,
-    escola_nome: 'Escola de Engenharias e Arquitetura',
-    curso_id: 402,
-    curso_nome: 'Engenharia Civil',
+    unidade_id: 9,
+    unidade_nome: 'CEULM / ULBRA Manaus (AM)',
+    escola_ids: [4],
+    curso_ids: [3013, 3014],
+    cursos: [
+      { id: 3013, nome: 'Engenharia de Produção', modalidade: 'Semipresencial', escola_id: 4, escola_nome: 'Engenharias, Arquitetura e Aviação' },
+      { id: 3014, nome: 'Engenharia Mecânica', modalidade: 'Semipresencial', escola_id: 4, escola_nome: 'Engenharias, Arquitetura e Aviação' }
+    ],
     mudanca_caminho: 'Na aula de resistência dos materiais, vou começar com 10 minutos de simulação interativa para os estudantes testarem cargas antes da dedução das fórmulas.',
     avaliacao_estacoes: {
       estacao1: 'facil',
@@ -383,11 +400,15 @@ window.AppData.MURAL_MOCKS = [
   {
     protocolo: 'FD-2026-10489',
     nome: 'Profa. Helena Duarte',
-    escola_id: 5,
-    escola_nome: 'Escola de Humanidades e Educação',
-    curso_id: 505,
-    curso_nome: 'Pedagogia',
-    mudanca_caminho: 'Vou revisar minhas orientações faladas em sala e sempre deixar os passos principais visíveis em tópicos curtos no quadro para não sobrecarregar a memória auditiva.',
+    unidade_id: 13,
+    unidade_nome: 'ULBRA Digital / EAD (Polos)',
+    escola_ids: [8],
+    curso_ids: [3024, 3022],
+    cursos: [
+      { id: 3024, nome: 'Pedagogia', modalidade: 'Semipresencial', escola_id: 8, escola_nome: 'Humanidades, Educação e Teologia' },
+      { id: 3022, nome: 'Letras — Português', modalidade: 'Semipresencial', escola_id: 8, escola_nome: 'Humanidades, Educação e Teologia' }
+    ],
+    mudanca_caminho: 'Vou revisar minhas orientações faladas em aula e sempre deixar os passos principais visíveis em tópicos curtos na tela para não sobrecarregar a memória auditiva.',
     avaliacao_estacoes: {
       estacao1: 'neutro',
       estacao2: 'neutro',

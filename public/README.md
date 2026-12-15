@@ -11,7 +11,7 @@ public/
 │   └── styles.css                    # Cores do protótipo, fontes, acessibilidade (>=16px iOS) e @media print
 ├── js/
 │   ├── data/
-│   │   ├── escolas-cursos.js         # Catálogo normalizado de Escolas e Cursos (IDs prontos para o SGBD)
+│   │   ├── escolas-cursos.js         # 13 Unidades ULBRA + 8 Escolas + 78 Cursos oficiais (IDs prontos pro SGBD)
 │   │   └── estacoes-data.js          # Zorps, níveis da Gangorra, caminho do áudio e exemplos do Mural
 │   ├── services/
 │   │   └── storage-service.js        # Persistência local (localStorage) isolada para futura troca por fetch()
@@ -27,33 +27,33 @@ public/
 ## Como testar localmente
 
 1. **Rápido:** abra `public/index.html` direto no navegador.
-2. **Recomendado (para testar o microfone na Estação 4 e no celular):** use a extensão **Live Server** do VS Code ou rode:
+2. **Recomendado (para testar o microfone na Estação 4 e no celular):** use **Live Server** do VS Code ou rode:
    ```bash
    npx serve public
    ```
 
-## Como conectar o áudio oficial da Estação 3
+## Unidades e Múltiplos Cursos (SGBD)
 
-Salve o arquivo de áudio como `public/assets/audio/estacao-3.mp3`.
-O player foi construído **sem barra de retrocesso**: permite apenas iniciar, pausar e continuar de onde parou.
-
-## Como editar Escolas e Cursos (SGBD)
-
-Edite `public/js/data/escolas-cursos.js`. O formulário da Última Parada não aceita texto livre para curso: o professor seleciona primeiro a **Escola** (`escola_id`) e depois o **Curso** (`curso_id`) correspondente.
+- **Unidade (`unidade_id`):** seleção obrigatória entre os 12 campi da ULBRA S.A. + `ULBRA Digital / EAD (Polos)`.
+- **Cursos (`curso_ids`):** seleção múltipla com busca instantânea e agrupamento pelas 8 Escolas, contendo todos os **65 cursos em atividade** (mais opção para revelar os **13 cursos em extinção** com turmas em andamento). Não aceita texto livre para cadastro.
 
 ## Payload JSON enviado para o futuro Back-end
 
-Em `public/js/services/storage-service.js`, o método `salvarEnvioFinal(payload)` já monta o objeto pronto para `POST /api/passaporte`:
+Em `public/js/services/storage-service.js`, o método `salvarEnvioFinal(payload)` monta o JSON pronto para `POST /api/passaporte` (compatível com tabela associativa N:N `passaporte_cursos`):
 
 ```json
 {
   "protocolo": "FD-2026-48219",
   "criado_em": "2026-12-15T16:10:00.000Z",
   "nome": "Nome do Docente",
-  "escola_id": 1,
-  "escola_nome": "Escola de Tecnologia e Computação",
-  "curso_id": 101,
-  "curso_nome": "Análise e Desenvolvimento de Sistemas",
+  "unidade_id": 1,
+  "unidade_nome": "ULBRA Canoas (RS)",
+  "cod_ies": 449,
+  "escola_ids": [1, 4],
+  "curso_ids": [101, 102, 405],
+  "cursos": [
+    { "id": 101, "nome": "Análise e Desenvolvimento de Sistemas", "grau": "Tecnológico", "escola_id": 1, "escola_nome": "Tecnologia e Computação" }
+  ],
   "pcd": false,
   "pcd_detalhes": "",
   "aceite_lgpd": true,
