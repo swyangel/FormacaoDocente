@@ -11,7 +11,7 @@ public/
 │   └── styles.css                    # Cores do protótipo, fontes, acessibilidade (>=16px iOS) e @media print
 ├── js/
 │   ├── data/
-│   │   ├── escolas-cursos.js         # 13 Unidades ULBRA + 8 Escolas + 78 Cursos oficiais (IDs prontos pro SGBD)
+│   │   ├── escolas-cursos.js         # 19 Unidades (12 Campi + 6 Faculdades de Medicina + EAD) + 3 Modalidades separadas
 │   │   └── estacoes-data.js          # Zorps, níveis da Gangorra, caminho do áudio e exemplos do Mural
 │   ├── services/
 │   │   └── storage-service.js        # Persistência local (localStorage) isolada para futura troca por fetch()
@@ -34,7 +34,7 @@ public/
 
 ## Unidades e Múltiplos Cursos (SGBD)
 
-- **Unidade (`unidade_id`):** seleção obrigatória entre os 12 campi da ULBRA S.A. + `ULBRA Digital / EAD (Polos)`.
+- **Unidade (`unidade_id`):** seleção obrigatória entre os 12 campi ULBRA, as 6 Faculdades ULBRA Medicina (Canoas, Porto Alegre, Manaus, Palmas, Santarém e São Jerônimo) e `ULBRA Digital / EAD (Polos)`.
 - **Cursos (`curso_ids`):** seleção múltipla com busca instantânea e agrupamento pelas 8 Escolas, contendo todos os **65 cursos em atividade** (mais opção para revelar os **13 cursos em extinção** com turmas em andamento). Não aceita texto livre para cadastro.
 
 ## Payload JSON enviado para o futuro Back-end

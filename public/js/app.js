@@ -131,7 +131,7 @@ function formacaoApp() {
       mudancaCaminho: '',
       nome: '',
       unidadeId: '',
-      modalidadeAba: window.AppData.MODALIDADES[0] || 'EAD',
+      modalidadeAba: window.AppData.MODALIDADES[0] || 'Presencial',
       cursoIds: [],
       buscaCurso: '',
       filtroEscolaForm: '',
@@ -912,6 +912,34 @@ function formacaoApp() {
     // =====================================================================
     // LÓGICA ÚLTIMA PARADA: UNIDADE + MÚLTIPLOS CURSOS (SGBD NORMALIZADO N:N)
     // =====================================================================
+    get unidadesCampi() {
+      return this.unidades.filter((u) => u.grupo === 'Campi ULBRA');
+    },
+
+    get unidadesMedicina() {
+      return this.unidades.filter((u) => u.grupo === 'Faculdades ULBRA Medicina');
+    },
+
+    get unidadesEad() {
+      return this.unidades.filter((u) => u.grupo === 'EAD / Polos');
+    },
+
+    get totalCursosVisiveisAba() {
+      return this.escolasFiltradasForm.reduce((acc, esc) => acc + esc.cursos.length, 0);
+    },
+
+    aoTrocarUnidade() {
+      const uni = this.unidades.find((u) => String(u.id) === String(this.ultima.unidadeId));
+      if (uni) {
+        if (uni.grupo === 'Faculdades ULBRA Medicina') {
+          this.ultima.modalidadeAba = 'Presencial';
+        } else if (uni.grupo === 'EAD / Polos') {
+          this.ultima.modalidadeAba = 'EAD';
+        }
+      }
+      this.persistir();
+    },
+
     normalizarTexto(str) {
       return String(str || '')
         .normalize('NFD')
