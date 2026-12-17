@@ -608,7 +608,7 @@ function formacaoApp() {
         audio.addEventListener('error', () => {
           // Se o arquivo .mp3 ainda não existir na pasta, ativa modo demonstração falado
           this.est3.usandoDemoTTS = true;
-          this.est3.duracaoTexto = 'Demo guiada';
+          this.est3.duracaoTexto = 'Áudio guiado';
         });
 
         this.est3._audioEl = audio;
@@ -646,7 +646,7 @@ function formacaoApp() {
             .catch(() => {
               // Fallback automático para narração de demonstração se o arquivo não existir
               this.est3.usandoDemoTTS = true;
-              this.est3.duracaoTexto = 'Demo guiada';
+              this.est3.duracaoTexto = 'Áudio guiado';
               this.tocarDemoTTSEst3();
             });
         }
