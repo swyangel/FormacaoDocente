@@ -659,27 +659,31 @@
               : `Você consultou o manual ${est2.abriuManual} vez(es) e aplicou o princípio da alavanca na prática.`"></p>
           </div>
 
-          <!-- Escala 1 a 5 -->
+          <!-- Escala 1 a 5 (rótulos sempre ao lado dos números, inclusive no Android) -->
           <fieldset>
             <legend class="font-display text-lg sm:text-xl text-ink mb-3">
               Aprender mexendo, sem teoria antes, foi...
             </legend>
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-sm font-semibold text-muted">Frustrante</span>
-              <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-3 flex-nowrap w-full max-w-xl">
+              <span class="text-[11px] sm:text-sm font-semibold text-muted shrink-0 leading-tight max-w-[66px] sm:max-w-none">
+                Frustrante
+              </span>
+              <div class="grid grid-cols-5 gap-1 sm:gap-2 flex-1 min-w-0">
                 <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
                   <button
                     type="button"
                     @click="est2.escalaIntuitivo = n; persistir()"
                     :aria-pressed="est2.escalaIntuitivo === n"
                     :aria-label="`Nota ${n} de 5`"
-                    class="min-w-[52px] min-h-[52px] rounded-xl border-2 font-bold text-lg transition"
+                    class="h-12 sm:h-14 w-full min-w-0 rounded-xl border-2 font-bold text-base sm:text-lg flex items-center justify-center transition"
                     :class="est2.escalaIntuitivo === n ? 'bg-est2 border-est2 text-white' : 'bg-white border-[#DCD5CC] text-ink hover:border-est2'"
                     x-text="n"
                   ></button>
                 </template>
               </div>
-              <span class="text-sm font-semibold text-muted">Muito intuitivo</span>
+              <span class="text-[11px] sm:text-sm font-semibold text-muted shrink-0 leading-tight text-right max-w-[66px] sm:max-w-none">
+                Muito intuitivo
+              </span>
             </div>
           </fieldset>
 
@@ -952,44 +956,94 @@
           </div>
         </div>
 
-        <!-- Resultado da Estação 3 + Reflexão -->
+        <!-- Resultado da Estação 3 + Comparação com o modelo esperado + Reflexão -->
         <div x-show="est3.concluidoDesafio" x-cloak class="space-y-8 animate-screen">
-          <div class="bg-est3 text-white rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div>
-              <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/80">EXPERIÊNCIA AUDITIVA</p>
-              <h3 class="font-display text-2xl sm:text-3xl mt-1">Desenho finalizado!</h3>
-              <p class="mt-2 text-base text-white/90">
-                Você usou <strong x-text="est3.pausas"></strong> pausa(s) acompanhando instruções apenas por voz, sem referência visual e sem poder voltar.
-              </p>
-            </div>
-            <img
-              x-show="est3.desenhoPreview"
-              :src="est3.desenhoPreview"
-              alt="Miniatura do desenho que você fez"
-              class="w-36 h-28 object-contain bg-white rounded-xl p-1 border-2 border-white/50 shrink-0"
-            />
+          <div class="bg-est3 text-white rounded-2xl p-6 sm:p-7 shadow-sm">
+            <p class="text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-white/80">EXPERIÊNCIA AUDITIVA</p>
+            <h3 class="font-display text-2xl sm:text-3xl mt-1">Desenho finalizado! Compare o resultado.</h3>
+            <p class="mt-2 text-base text-white/90">
+              Você usou <strong x-text="est3.pausas"></strong> pausa(s) acompanhando instruções apenas por voz, sem referência visual e sem poder voltar.
+            </p>
           </div>
 
-          <!-- Escala 1 a 5 -->
+          <!-- Comparação: Como deveria ficar vs. Seu desenho -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Imagem de como o resultado deveria ser -->
+            <div class="bg-white rounded-3xl border-2 border-est3/30 p-5 flex flex-col gap-3 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-display text-lg sm:text-xl text-est3">Como deveria ficar</h4>
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FCEEEE] text-est3">
+                  Referência
+                </span>
+              </div>
+
+              <div class="border-2 border-[#EFEAE4] rounded-2xl bg-white p-3 flex items-center justify-center min-h-[220px]">
+                <img
+                  x-show="!est3.usarSvgReferencia"
+                  :src="estacao3ResultadoImg"
+                  @error="est3.usarSvgReferencia = true"
+                  alt="Imagem de referência mostrando como o desenho da estação de áudio deveria ficar"
+                  class="max-h-60 w-auto object-contain mx-auto"
+                />
+                <div
+                  x-show="est3.usarSvgReferencia"
+                  class="w-full"
+                  x-html="renderEstacao3Referencia()"
+                ></div>
+              </div>
+
+            </div>
+
+            <!-- Desenho feito pelo docente -->
+            <div class="bg-white rounded-3xl border-2 border-[#E5DFD7] p-5 flex flex-col gap-3 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-display text-lg sm:text-xl text-ink">Como ficou o seu</h4>
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-page text-muted border border-[#E5DFD7]" x-text="est3.desenhouNoPapel ? 'No papel' : 'Na tela'"></span>
+              </div>
+
+              <div class="border-2 border-[#EFEAE4] rounded-2xl bg-white p-3 flex items-center justify-center min-h-[220px]">
+                <img
+                  x-show="est3.desenhoPreview && !est3.desenhouNoPapel"
+                  :src="est3.desenhoPreview"
+                  alt="Desenho que você realizou seguindo as instruções de áudio"
+                  class="max-h-60 w-auto object-contain mx-auto"
+                />
+                <div x-show="est3.desenhouNoPapel || !est3.desenhoPreview" class="text-center px-4 py-6 space-y-2">
+                  <svg class="w-12 h-12 text-muted mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                  </svg>
+                  <p class="font-bold text-base text-ink">Você desenhou no papel</p>
+                  <p class="text-sm text-muted">Compare a sua folha com a imagem de referência ao lado e observe o que ficou igual ou diferente.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Escala 1 a 5 (rótulos sempre ao lado dos números, inclusive no Android) -->
           <fieldset>
             <legend class="font-display text-lg sm:text-xl text-ink mb-3">
               Acompanhar instruções só ouvindo, sem poder voltar, foi...
             </legend>
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-sm font-semibold text-muted">Muito difícil</span>
-              <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-3 flex-nowrap w-full max-w-xl">
+              <span class="text-[11px] sm:text-sm font-semibold text-muted shrink-0 leading-tight max-w-[66px] sm:max-w-none">
+                Muito difícil
+              </span>
+              <div class="grid grid-cols-5 gap-1 sm:gap-2 flex-1 min-w-0">
                 <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
                   <button
                     type="button"
                     @click="est3.escalaDificuldade = n; persistir()"
                     :aria-pressed="est3.escalaDificuldade === n"
-                    class="min-w-[52px] min-h-[52px] rounded-xl border-2 font-bold text-lg transition"
+                    :aria-label="`Nota ${n} de 5`"
+                    class="h-12 sm:h-14 w-full min-w-0 rounded-xl border-2 font-bold text-base sm:text-lg flex items-center justify-center transition"
                     :class="est3.escalaDificuldade === n ? 'bg-est3 border-est3 text-white' : 'bg-white border-[#DCD5CC] text-ink hover:border-est3'"
                     x-text="n"
                   ></button>
                 </template>
               </div>
-              <span class="text-sm font-semibold text-muted">Muito tranquilo</span>
+              <span class="text-[11px] sm:text-sm font-semibold text-muted shrink-0 leading-tight text-right max-w-[66px] sm:max-w-none">
+                Muito tranquilo
+              </span>
             </div>
           </fieldset>
 
@@ -1604,9 +1658,6 @@
                 Mostrando cursos da modalidade <strong class="text-wine" x-text="ultima.modalidadeAba"></strong>
                 (<span x-text="totalCursosVisiveisAba"></span> curso(s))
               </span>
-              <span x-show="!ultima.mostrarExtincao && !ultima.buscaCurso" class="text-xs">
-                Somente cursos em atividade
-              </span>
             </div>
 
             <!-- Lista agrupada por Escola com checkboxes grandes -->
@@ -1640,10 +1691,7 @@
                         />
                         <span class="min-w-0 leading-tight">
                           <span class="block font-semibold text-sm sm:text-base" x-text="curso.nome"></span>
-                          <span class="flex flex-wrap items-center gap-1.5 text-xs text-muted mt-0.5">
-                            <span x-text="curso.grau"></span>
-                            <span x-show="!curso.ativo" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Em extinção</span>
-                          </span>
+                          <span class="block text-xs text-muted mt-0.5" x-text="curso.grau"></span>
                         </span>
                       </label>
                     </template>
@@ -1652,11 +1700,6 @@
               </template>
             </div>
 
-            <!-- Toggle para exibir cursos em extinção caso ainda dê aula em turma remanescente -->
-            <label class="inline-flex items-center gap-2.5 text-sm text-muted cursor-pointer pt-1">
-              <input type="checkbox" x-model="ultima.mostrarExtincao" class="w-5 h-5 accent-wine rounded" />
-              <span>Mostrar também cursos em extinção (turmas em andamento)</span>
-            </label>
           </fieldset>
 
           <!-- Apoio PcD opcional (conforme PDF de arquitetura) -->

@@ -1,0 +1,9 @@
+Coloque aqui a imagem oficial do resultado esperado da Estação 3 ("Só ouvindo") com o nome exato:
+
+estacao-3-resultado.png
+
+Formatos aceitos: PNG, JPG ou WebP (caso use JPG, basta trocar a extensão em
+js/data/estacoes-data.js na linha ESTACAO3_RESULTADO_IMG_PATH).
+
+Enquanto este arquivo não estiver na pasta, o site exibe automaticamente um desenho
+de referência em SVG correspondente ao áudio de demonstração.

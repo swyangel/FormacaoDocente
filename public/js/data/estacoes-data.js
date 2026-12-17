@@ -297,9 +297,10 @@ window.AppData.GANGORRA_NIVEIS = [
 ];
 
 // =========================================================================
-// ESTAÇÃO 3: SÓ OUVINDO (Arquivo oficial + roteiro de demonstração)
+// ESTAÇÃO 3: SÓ OUVINDO (Áudio oficial + imagem do resultado esperado)
 // =========================================================================
 window.AppData.ESTACAO3_AUDIO_PATH = './assets/audio/estacao-3.mp3';
+window.AppData.ESTACAO3_RESULTADO_IMG_PATH = './assets/img/estacao-3-resultado.png';
 
 // Roteiro falado caso o arquivo estacao-3.mp3 ainda não tenha sido colocado na pasta
 window.AppData.ESTACAO3_DEMO_ROTEIRO = [
@@ -308,9 +309,32 @@ window.AppData.ESTACAO3_DEMO_ROTEIRO = [
   'Passo dois: exatamente em cima desse quadrado, desenhe um triângulo apontando para cima, encostando na borda superior.',
   'Passo três: do lado esquerdo do quadrado, bem próximo a ele, desenhe um círculo pequeno.',
   'Passo quatro: dentro do quadrado, na parte inferior direita, desenhe um retângulo vertical estreito.',
-  'Passo cinco: no canto superior direito da tela, longe das outras formas, faça uma estrela ou um sol com cinco traços ao redor.',
-  'Fim das instruções. Agora você pode concluir o seu desenho e registrar como foi essa experiência.'
+  'Passo cinco: no canto superior direito da tela, longe das outras formas, faça um sol com cinco traços ao redor.',
+  'Fim das instruções. Agora você pode concluir o seu desenho e comparar com o resultado esperado.'
 ];
+
+/**
+ * SVG de referência que corresponde exatamente ao roteiro de demonstração acima.
+ * Quando você salvar a imagem oficial em public/assets/img/estacao-3-resultado.png,
+ * ela será exibida automaticamente no lugar deste SVG.
+ */
+window.AppData.renderEstacao3ReferenciaSVG = function () {
+  return `<svg viewBox="0 0 320 220" class="w-full h-full max-h-60 mx-auto" role="img" aria-label="Desenho de referência esperado: um quadrado médio no centro, um triângulo apontando para cima encostado na borda superior do quadrado, um círculo pequeno ao lado esquerdo do quadrado, um retângulo vertical estreito na parte inferior direita dentro do quadrado e um sol com cinco traços no canto superior direito.">
+    <rect x="0" y="0" width="320" height="220" fill="#FFFFFF" />
+    <rect x="115" y="102" width="90" height="90" fill="none" stroke="#1F1B18" stroke-width="4" stroke-linejoin="round" />
+    <polygon points="160,36 205,102 115,102" fill="none" stroke="#1F1B18" stroke-width="4" stroke-linejoin="round" />
+    <circle cx="80" cy="147" r="22" fill="none" stroke="#1F1B18" stroke-width="4" />
+    <rect x="172" y="142" width="22" height="50" fill="none" stroke="#1F1B18" stroke-width="3.5" />
+    <g stroke="#A60B0B" stroke-width="3.5" stroke-linecap="round">
+      <circle cx="268" cy="52" r="14" fill="none" />
+      <line x1="268" y1="24" x2="268" y2="33" />
+      <line x1="294" y1="43" x2="285" y2="46" />
+      <line x1="284" y1="74" x2="278" y2="66" />
+      <line x1="252" y1="74" x2="258" y2="66" />
+      <line x1="242" y1="43" x2="251" y2="46" />
+    </g>
+  </svg>`;
+};
 
 // =========================================================================
 // MURAL DO GRUPO: Exemplos iniciais com Unidade, Modalidade e múltiplos cursos
@@ -322,19 +346,14 @@ window.AppData.MURAL_MOCKS = [
     unidade_id: 1,
     unidade_nome: 'ULBRA Canoas (RS)',
     escola_ids: [1],
-    curso_ids: [2001, 3001, 3002],
+    curso_ids: [2001, 1002, 3002],
     cursos: [
       { id: 2001, nome: 'Análise e Desenvolvimento de Sistemas', modalidade: 'EAD', escola_id: 1, escola_nome: 'Tecnologia e Computação' },
-      { id: 3001, nome: 'Ciência da Computação', modalidade: 'Semipresencial', escola_id: 1, escola_nome: 'Tecnologia e Computação' },
+      { id: 1002, nome: 'Ciência da Computação', modalidade: 'Presencial', escola_id: 1, escola_nome: 'Tecnologia e Computação' },
       { id: 3002, nome: 'Engenharia de Software', modalidade: 'Semipresencial', escola_id: 1, escola_nome: 'Tecnologia e Computação' }
     ],
     mudanca_caminho: 'Antes de mostrar a sintaxe formal de SQL, vou trazer exemplos visuais de tabelas reais para os alunos deduzirem as chaves por conta própria.',
-    avaliacao_estacoes: {
-      estacao1: 'facil',
-      estacao2: 'facil',
-      estacao3: 'dificil',
-      estacao4: 'neutro'
-    },
+    avaliacao_estacoes: { estacao1: 'facil', estacao2: 'facil', estacao3: 'dificil', estacao4: 'neutro' },
     criado_em: '2026-12-10T14:20:00.000Z'
   },
   {
@@ -349,12 +368,7 @@ window.AppData.MURAL_MOCKS = [
       { id: 3004, nome: 'Educação Física (Bacharelado)', modalidade: 'Semipresencial', escola_id: 2, escola_nome: 'Saúde e Bem-Estar' }
     ],
     mudanca_caminho: 'Vou disponibilizar os estudos de caso clínicos também em áudio curto de 2 minutos, além do PDF tradicional, mantendo o mesmo nível de exigência na análise.',
-    avaliacao_estacoes: {
-      estacao1: 'neutro',
-      estacao2: 'facil',
-      estacao3: 'neutro',
-      estacao4: 'facil'
-    },
+    avaliacao_estacoes: { estacao1: 'neutro', estacao2: 'facil', estacao3: 'neutro', estacao4: 'facil' },
     criado_em: '2026-12-11T09:45:00.000Z'
   },
   {
@@ -363,18 +377,13 @@ window.AppData.MURAL_MOCKS = [
     unidade_id: 8,
     unidade_nome: 'ULBRA Torres (RS)',
     escola_ids: [5, 3],
-    curso_ids: [2030, 2009],
+    curso_ids: [1039, 2009],
     cursos: [
-      { id: 2030, nome: 'Serviços Jurídicos e Notariais', modalidade: 'EAD', escola_id: 5, escola_nome: 'Direito e Ciências Jurídicas' },
+      { id: 1039, nome: 'Direito', modalidade: 'Presencial', escola_id: 5, escola_nome: 'Direito e Ciências Jurídicas' },
       { id: 2009, nome: 'Administração', modalidade: 'EAD', escola_id: 3, escola_nome: 'Negócios e Gestão' }
     ],
     mudanca_caminho: 'Em uma das atividades avaliativas, vou permitir entregar um fluxograma visual comentado em áudio de 1 minuto no lugar de uma resenha longa.',
-    avaliacao_estacoes: {
-      estacao1: 'dificil',
-      estacao2: 'neutro',
-      estacao3: 'facil',
-      estacao4: 'facil'
-    },
+    avaliacao_estacoes: { estacao1: 'dificil', estacao2: 'neutro', estacao3: 'facil', estacao4: 'facil' },
     criado_em: '2026-12-12T18:10:00.000Z'
   },
   {
@@ -389,12 +398,7 @@ window.AppData.MURAL_MOCKS = [
       { id: 3014, nome: 'Engenharia Mecânica', modalidade: 'Semipresencial', escola_id: 4, escola_nome: 'Engenharias, Arquitetura e Aviação' }
     ],
     mudanca_caminho: 'Na aula de resistência dos materiais, vou começar com 10 minutos de simulação interativa para os estudantes testarem cargas antes da dedução das fórmulas.',
-    avaliacao_estacoes: {
-      estacao1: 'facil',
-      estacao2: 'facil',
-      estacao3: 'dificil',
-      estacao4: 'neutro'
-    },
+    avaliacao_estacoes: { estacao1: 'facil', estacao2: 'facil', estacao3: 'dificil', estacao4: 'neutro' },
     criado_em: '2026-12-13T11:30:00.000Z'
   },
   {
@@ -409,12 +413,7 @@ window.AppData.MURAL_MOCKS = [
       { id: 3022, nome: 'Letras — Português', modalidade: 'Semipresencial', escola_id: 8, escola_nome: 'Humanidades, Educação e Teologia' }
     ],
     mudanca_caminho: 'Vou revisar minhas orientações faladas em aula e sempre deixar os passos principais visíveis em tópicos curtos na tela para não sobrecarregar a memória auditiva.',
-    avaliacao_estacoes: {
-      estacao1: 'neutro',
-      estacao2: 'neutro',
-      estacao3: 'dificil',
-      estacao4: 'facil'
-    },
+    avaliacao_estacoes: { estacao1: 'neutro', estacao2: 'neutro', estacao3: 'dificil', estacao4: 'facil' },
     criado_em: '2026-12-14T16:05:00.000Z'
   }
 ];

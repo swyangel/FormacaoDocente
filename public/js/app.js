@@ -17,6 +17,7 @@ function formacaoApp() {
     zorpExemplosSim: window.AppData.ZORP_EXEMPLOS_SIM,
     zorpExemplosNao: window.AppData.ZORP_EXEMPLOS_NAO,
     demoRoteiroEst3: window.AppData.ESTACAO3_DEMO_ROTEIRO,
+    estacao3ResultadoImg: window.AppData.ESTACAO3_RESULTADO_IMG_PATH,
 
     // Controle de carimbos do Passaporte
     carimbos: {
@@ -78,6 +79,7 @@ function formacaoApp() {
       corPincel: '#1F1B18',
       borrachaAtiva: false,
       desenhoPreview: '',
+      usarSvgReferencia: false,
       concluidoDesafio: false,
       escalaDificuldade: null,
       oQueFaltou: '',
@@ -135,7 +137,6 @@ function formacaoApp() {
       cursoIds: [],
       buscaCurso: '',
       filtroEscolaForm: '',
-      mostrarExtincao: false,
       precisaApoioPcD: false,
       detalhesApoioPcD: '',
       aceiteLgpd: false,
@@ -321,6 +322,10 @@ function formacaoApp() {
 
     renderZorp(item, sizeClass) {
       return window.AppData.renderZorpSVG(item, sizeClass);
+    },
+
+    renderEstacao3Referencia() {
+      return window.AppData.renderEstacao3ReferenciaSVG();
     },
 
     get est1ResolvidosCount() {
@@ -993,7 +998,6 @@ function formacaoApp() {
     get escolasFiltradasForm() {
       const termo = this.normalizarTexto(this.ultima.buscaCurso);
       const escolaFiltro = this.ultima.filtroEscolaForm;
-      const incluirExtincao = this.ultima.mostrarExtincao || termo.length > 0;
       const cursosDaModalidade = window.AppData.CURSOS_POR_MODALIDADE[this.ultima.modalidadeAba] || [];
 
       return this.escolas
@@ -1001,8 +1005,6 @@ function formacaoApp() {
         .map((esc) => {
           const cursosFiltrados = cursosDaModalidade.filter((c) => {
             if (c.escola_id !== esc.id) return false;
-            const jaMarcado = this.ultima.cursoIds.includes(c.id);
-            if (!c.ativo && !incluirExtincao && !jaMarcado) return false;
             if (!termo) return true;
             const alvo = this.normalizarTexto(`${c.nome} ${c.grau} ${esc.nome}`);
             return alvo.includes(termo);

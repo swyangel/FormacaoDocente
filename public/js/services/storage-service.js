@@ -7,9 +7,9 @@
 window.AppServices = window.AppServices || {};
 
 (function () {
-  const KEY_PROGRESSO = 'fd_passaporte_progresso_v3';
-  const KEY_MURAL = 'fd_mural_envios_v3';
-  const KEY_ULTIMO_COMPROVANTE = 'fd_ultimo_comprovante_v3';
+  const KEY_PROGRESSO = 'fd_passaporte_progresso_v4';
+  const KEY_MURAL = 'fd_mural_envios_v4';
+  const KEY_ULTIMO_COMPROVANTE = 'fd_ultimo_comprovante_v4';
 
   function gerarProtocolo() {
     const ano = new Date().getFullYear();
